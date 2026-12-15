@@ -1,0 +1,19 @@
+# Gradle & Kotlin build caches/outputs
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local SQLite database & cached card images
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# IDEs / Editors
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store

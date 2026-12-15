@@ -1,0 +1,12 @@
+ktor:
+  deployment:
+    port: 1998
+    watch:
+      - classes
+      - resources
+  application:
+    modules:
+      - com.example.com.SerializationKt.configureSerialization
+      - com.example.com.HtmlDslKt.configureHtmlDsl
+      - com.example.com.ExposedKt.configureExposed
+      - com.example.com.RoutingKt.configureRouting
