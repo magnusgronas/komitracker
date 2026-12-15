@@ -1,46 +1,25 @@
-# komitracker
+# KomiTracker
 
-This project was created using the [Ktor Project Generator](https://start.ktor.io).
+A lightweight, self-hosted Kotlin web application for tracking a Tomokazu Komiya Pokémon card collection.
 
-Here are some useful links to get you started:
- * [Ktor Documentation](https://ktor.io/docs/home.html)
- * [Ktor GitHub page](https://github.com/ktorio/ktor)
- * [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). [Request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up).
+## Stack
 
+* **Server:** [Ktor](https://ktor.io/) (Netty, JVM 21)
+* **Frontend:** Server-side HTML (`kotlinx.html`) + [HTMX](https://htmx.org/) (served statically from `src/main/resources/static/`)
+* **Database:** SQLite via [JetBrains Exposed](https://github.com/JetBrains/Exposed) (`exposed-jdbc` + `sqlite-jdbc`), stored locally in `data/komitracker.db`
 
-## Features
-Here's a list of features included in this project:
+## Development & Running
 
-| Name | Description |
-|------|-------------|
-| [kotlinx.serialization](https://start.ktor.io/p/io.ktor/server-kotlinx-serialization) | Handles JSON serialization using kotlinx.serialization library |
-| [Content Negotiation](https://start.ktor.io/p/io.ktor/server-content-negotiation) | Provides automatic content conversion according to Content-Type and Accept headers |
-| [Static Content](https://start.ktor.io/p/io.ktor/server-static-content) | Serves static files from defined locations |
-| [HTMX](https://start.ktor.io/p/io.ktor/server-htmx) | Includes HTMX for front-end scripting |
-| [HTML DSL](https://start.ktor.io/p/org.jetbrains/server-html-dsl) | Generates HTML from Kotlin DSL |
-| [Exposed](https://start.ktor.io/p/org.jetbrains/server-exposed) | Adds Exposed database to your application |
+| Command | Description |
+|---------|-------------|
+| `ktor dev` | Run in development mode with continuous compilation and auto-reload |
+| `./gradlew run` | Run the server |
+| `./gradlew test` | Run tests |
+| `./gradlew build` | Build the project |
+| `./gradlew buildFatJar` | Build a standalone runnable JAR in `build/libs/` |
 
-## Structure
-This project includes the following modules:
+By default, the server listens on port `1998` (configured in `src/main/resources/application.yaml`):
 
-| Path | Description |
-|------|-------------|
-|  | null |
-| server | null |
-| web | null |
-
-## Building & Running
-To build or run the project, use one of the following tasks:
-
-
-| Task | Description |
-|------|-------------|
-| `./gradlew :server:test`    | Run the tests     |
-| `./gradlew :server:build`   | Build the project |
-| `./gradlew :server:run`     | Run the server    |
-
-If the server starts successfully, you'll see the following output:
 ```
-2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
-2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
+http://localhost:1998
 ```
