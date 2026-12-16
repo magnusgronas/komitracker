@@ -10,6 +10,8 @@ version = "0.1.0-SNAPSHOT"
 
 application {
     mainClass = "io.ktor.server.netty.EngineMain"
+    val isDevelopment = project.findProperty("io.ktor.development")?.toString().toBoolean()
+    applicationDefaultJvmArgs = listOf("-Dio.ktor.development=$isDevelopment")
 }
 
 kotlin {

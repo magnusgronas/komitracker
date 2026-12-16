@@ -1,0 +1,29 @@
+@font-face {
+  font-family: "Pokemon Hollow";
+  src: url("/static/fonts/Pokemon_Hollow.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pokemon Solid";
+  src: url("/static/fonts/Pokemon_Solid.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/static/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+#main-logo {
+  width: 10em;
+  height: auto;
+  display: block;
+}

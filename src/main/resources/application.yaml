@@ -4,6 +4,7 @@ ktor:
     watch:
       - classes
       - resources
+      - static
   application:
     modules:
       - dev.gronas.komitracker.MainKt.module
