@@ -35,9 +35,9 @@ dependencies {
     testImplementation(ktorLibs.server.testHost)
 }
 
-tasks.register<JavaExec>("syncImages") {
+tasks.register<JavaExec>("syncCards") {
     group = "application"
     description = "Download Tomokazu Komiya card images from TCGdex"
     classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("dev.gronas.komitracker.sync.CardImgKt")
+    mainClass.set("dev.gronas.komitracker.sync.TcgdexSyncKt")
 }
