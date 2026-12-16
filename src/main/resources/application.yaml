@@ -6,7 +6,4 @@ ktor:
       - resources
   application:
     modules:
-      - com.example.com.SerializationKt.configureSerialization
-      - com.example.com.HtmlDslKt.configureHtmlDsl
-      - com.example.com.ExposedKt.configureExposed
-      - com.example.com.RoutingKt.configureRouting
+      - dev.gronas.komitracker.MainKt.module

@@ -1,11 +1,11 @@
-
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.serialization)
+
 }
 
-group = "dev.magnus.komitracker"
+group = "dev.gronas.komitracker"
 version = "0.1.0-SNAPSHOT"
 
 application {
@@ -33,4 +33,11 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
+}
+
+tasks.register<JavaExec>("syncImages") {
+    group = "application"
+    description = "Download Tomokazu Komiya card images from TCGdex"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("dev.gronas.komitracker.sync.CardImgKt")
 }

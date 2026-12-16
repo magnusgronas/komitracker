@@ -1,4 +1,4 @@
-package com.example.com
+package dev.gronas.komitracker
 
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
