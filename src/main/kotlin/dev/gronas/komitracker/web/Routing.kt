@@ -5,6 +5,7 @@ import io.ktor.htmx.HxSwap
 import io.ktor.htmx.html.hx
 import io.ktor.server.application.Application
 import io.ktor.server.html.respondHtml
+import io.ktor.server.html.respondHtmlPartial
 import io.ktor.server.htmx.hx
 import io.ktor.server.http.content.staticFiles
 import io.ktor.server.http.content.staticResources
@@ -14,12 +15,14 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlinx.html.body
 import kotlinx.html.button
+import kotlinx.html.classes
 import kotlinx.html.div
 import kotlinx.html.h1
 import kotlinx.html.head
 import kotlinx.html.id
 import kotlinx.html.img
 import kotlinx.html.link
+import kotlinx.html.p
 import kotlinx.html.script
 import java.io.File
 
@@ -59,6 +62,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                             +"Cards will load here"
                         }
                     }
+                    cardGrid()
                 }
             }
         }
@@ -69,7 +73,23 @@ fun Application.configureHtmx(repo: CardRepository) {
             }
 
             hx.get {
-                call.respondText("<p>Data loaded with htmx!</p>")
+                val cards = repo.getAllCards()
+                call.respondHtmlPartial {
+                    p { +"Total amount of cards ${cards.count { it.lang == "en" }} (en), ${cards.count { it.lang == "ja" }} (jp)" }
+                    div("card-grid") {
+                        for (card in cards) {
+                            div("card-tile") {
+                                card.imagePath?.let { path ->
+                                    img(alt = card.name, src = "/images/$path", classes = "card-image") {
+                                        attributes["loading"] = "lazy"
+                                    }
+                                }
+                                p { +card.name }
+                            }
+                        }
+                    }
+
+                }
             }
 
             hx {

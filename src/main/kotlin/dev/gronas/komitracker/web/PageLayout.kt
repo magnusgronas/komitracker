@@ -6,6 +6,7 @@ import kotlinx.html.HEAD
 import kotlinx.html.HTML
 import kotlinx.html.MAIN
 import kotlinx.html.body
+import kotlinx.html.classes
 import kotlinx.html.footer
 import kotlinx.html.h1
 import kotlinx.html.head
@@ -36,7 +37,7 @@ fun HTML.pageLayout(
     }
     body {
         siteHeader()
-        main { 
+        main("bg-grid") {
             content()
         }
         siteFooter()
@@ -45,9 +46,10 @@ fun HTML.pageLayout(
 
 fun BODY.siteHeader() {
     header {
+        classes += "site-header"
         h1 {
             img(src = "/static/logo.svg", alt = "KomiTracker") {
-                id = "main-logo"
+                classes += "main-logo"
             }
         }
 
@@ -56,8 +58,8 @@ fun BODY.siteHeader() {
 
 fun BODY.siteFooter() {
     val year = Year.now()
-    footer { 
-        p { 
+    footer {
+        p {
             +Entities.copy
             +" $year Magnus Grønås. All rights reserved"
         }
