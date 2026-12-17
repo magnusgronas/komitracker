@@ -1,7 +1,6 @@
 package dev.gronas.komitracker.sync
 
 import dev.gronas.komitracker.db.CardRepository
-import dev.gronas.komitracker.db.CardVersions
 import dev.gronas.komitracker.db.initDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -30,10 +29,23 @@ data class CardBrief(
 )
 
 @Serializable
+data class CardDetail(
+    val id: String,
+    val rarity: String? = null
+)
+
+@Serializable
+data class CardCount(
+    val official: Int = 0,
+    val total: Int = 0
+)
+
+@Serializable
 data class SetBrief(
     val id: String,
     val name: String,
-    val releaseDate: String? = null
+    val releaseDate: String? = null,
+    val cardCount: CardCount? = null
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -49,6 +61,35 @@ suspend fun fetchKomiyaCards(client: HttpClient, lang: String = "en"): List<Card
 
         json.decodeFromString<List<CardBrief>>(resp.body()).filter { it.image == null || "tcgp/" !in it.image }
     }
+
+suspend fun fetchCardDetails(
+    client: HttpClient,
+    cardIds: Collection<String>,
+    lang: String = "en",
+    maxConcurrent: Int = 8,
+): Map<String, CardDetail> = coroutineScope {
+    val semaphore = Semaphore(maxConcurrent)
+
+    cardIds.distinct().map { cardId ->
+        async(Dispatchers.IO) {
+            semaphore.withPermit {
+                val url = "https://api.tcgdex.net/v2/$lang/cards/$cardId"
+                val resp = client.send(
+                    HttpRequest.newBuilder(URI.create(url)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString(),
+                )
+                if (resp.statusCode() == 200) {
+                    json.decodeFromString<CardDetail>(resp.body())
+                } else {
+                    println("Failed to fetch card $cardId (${resp.statusCode()})")
+                    null
+                }
+            }
+        }
+    }.awaitAll()
+        .filterNotNull()
+        .associateBy { it.id }
+}
 
 suspend fun fetchSets(
     client: HttpClient,
@@ -122,6 +163,7 @@ suspend fun seedCards(
     repo: CardRepository,
     cards: List<CardBrief>,
     setsById: Map<String, SetBrief>,
+    detailsById: Map<String, CardDetail>,
     lang: String = "en",
     imagesDir: Path = Path.of("data/images/$lang")
 ) {
@@ -129,13 +171,24 @@ suspend fun seedCards(
         val setId = id.substringBeforeLast("-")
         val set = setsById[setId]
         val hasImage = Files.exists(imagesDir.resolve("$id.webp"))
+        val officialCount = set?.cardCount?.official ?: 0
+        val formattedLocalId = if (officialCount > 0) "$localId/$officialCount" else localId
+
+        val rarity = when (id) {
+            "tk-ex-latio-4" -> "latios"
+            "2015xy-4" -> "mcdonalds"
+            "2016xy-7" -> "mcdonalds"
+            "2022swsh-14" -> "mcdonalds"
+            else -> detailsById[id]?.rarity
+        }
 
         repo.insertIfMissing(
             apiId = id,
             lang = lang,
-            localId = localId,
+            localId = formattedLocalId,
             name = name,
             setName = set?.name ?: setId,
+            rarity = rarity,
             imagePath = if (hasImage) "$lang/$id.webp" else null,
             releaseDate = set?.releaseDate
         )
@@ -151,10 +204,11 @@ suspend fun syncFromTCGdex(repo: CardRepository, lang: String = "en") {
             val cards = fetchKomiyaCards(client, lang)
             val setIds = cards.map { it.id.substringBeforeLast("-") }
             val setsById = fetchSets(client, setIds, lang)
+            val detailsById = fetchCardDetails(client, cards.map { it.id }, lang)
             println("Found ${cards.size} Komiya cards ($lang)")
 
             syncImages(client, cards, lang)
-            seedCards(repo, cards, setsById, lang)
+            seedCards(repo, cards, setsById, detailsById, lang)
         }
 }
 

@@ -1,6 +1,5 @@
 package dev.gronas.komitracker.db
 
-import jdk.internal.classfile.impl.Util.arrayOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -13,10 +12,13 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 data class CardTile(
     val cardId: Int,
     val owned: Boolean,
+    val jpOnly: Boolean,
     val lang: String,
     val name: String,
+    val rarity: String?,
     val localId: String,
     val setName: String,
+    val releaseDate: String?,
     val imagePath: String?
 )
 
@@ -25,10 +27,13 @@ enum class CardSort { DATE_ASC, DATE_DESC, NAME }
 private fun ResultRow.toCardTile() = CardTile(
     cardId = this[Cards.id].value,
     owned = this[Cards.owned],
+    jpOnly = this[Cards.jpOnly],
     lang = this[CardVersions.lang],
     name = this[Cards.canonicalName],
+    rarity = this[CardVersions.rarity],
     localId = this[CardVersions.localId],
     setName = this[CardVersions.setName],
+    releaseDate = this[Cards.releaseDate],
     imagePath = this[CardVersions.imagePath]
 )
 
@@ -42,8 +47,11 @@ class CardRepository(private val db: Database) {
         localId: String,
         name: String,
         setName: String,
+        rarity: String? = null,
         imagePath: String?,
-        releaseDate: String? = null
+        releaseDate: String? = null,
+        canonicalName: String = name,
+        jpOnly: Boolean = false
     ) = dbQuery {
         val exists = !CardVersions
             .selectAll()
@@ -53,8 +61,9 @@ class CardRepository(private val db: Database) {
         if (exists) return@dbQuery
 
         val newCardId = Cards.insertAndGetId {
-            it[canonicalName] = name
+            it[this.canonicalName] = canonicalName
             it[this.releaseDate] = releaseDate
+            it[this.jpOnly] = jpOnly
             it[selectedLang] = lang
         }
 
@@ -64,6 +73,7 @@ class CardRepository(private val db: Database) {
             it[this.apiId] = apiId
             it[this.localId] = localId
             it[this.name] = name
+            it[this.rarity] = rarity
             it[this.setName] = setName
             it[this.imagePath] = imagePath
         }

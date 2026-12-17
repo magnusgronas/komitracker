@@ -43,3 +43,10 @@ tasks.register<JavaExec>("syncCards") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("dev.gronas.komitracker.sync.TcgdexSyncKt")
 }
+
+tasks.register<JavaExec>("seedJpExclusives") {
+    group = "application"
+    description = "Seed Japanese-exclusive Tomokazu Komiya cards from jp-exclusives.json"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("dev.gronas.komitracker.sync.JpExclusivesSyncKt")
+}

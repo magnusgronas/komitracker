@@ -1,0 +1,200 @@
+[
+  {
+    "id": "jp-corocoro-1998-farfetchd",
+    "canonicalName": "Farfetch'd",
+    "jpName": "カモネギ",
+    "setName": "CoroCoro Comic Promo",
+    "localId": "Promo",
+    "releaseDate": "1998-03-15",
+    "imageFile": "corocoro-1998-farfetchd.webp"
+  },
+  {
+    "id": "jp-vending1-doduo",
+    "canonicalName": "Doduo",
+    "jpName": "ドードー",
+    "setName": "Vending Series 1",
+    "localId": "Series 1",
+    "releaseDate": "1998-03-25",
+    "imageFile": "vending1-doduo.webp"
+  },
+  {
+    "id": "jp-vending1-chansey",
+    "canonicalName": "Chansey",
+    "jpName": "ラッキー",
+    "setName": "Vending Series 1",
+    "localId": "Series 1",
+    "releaseDate": "1998-03-25",
+    "imageFile": "vending1-chansey.webp"
+  },
+  {
+    "id": "jp-vending1-weedle",
+    "canonicalName": "Weedle",
+    "jpName": "ビードル",
+    "setName": "Vending Series 1",
+    "localId": "Series 1",
+    "releaseDate": "1998-03-25",
+    "imageFile": "vending1-weedle.webp"
+  },
+  {
+    "id": "jp-vending2-machop",
+    "canonicalName": "Machop",
+    "jpName": "ワンリキー",
+    "setName": "Vending Series 2",
+    "localId": "Series 2",
+    "releaseDate": "1998-06-19",
+    "imageFile": "vending2-machop.webp"
+  },
+  {
+    "id": "jp-vending2-voltorb",
+    "canonicalName": "Voltorb",
+    "jpName": "ビリリダマ",
+    "setName": "Vending Series 2",
+    "localId": "Series 2",
+    "releaseDate": "1998-06-19",
+    "imageFile": "vending2-voltorb.webp"
+  },
+  {
+    "id": "jp-vending2-koffing",
+    "canonicalName": "Koffing",
+    "jpName": "ドガース",
+    "setName": "Vending Series 2",
+    "localId": "Series 2",
+    "releaseDate": "1998-06-19",
+    "imageFile": "vending2-koffing.webp"
+  },
+  {
+    "id": "jp-vending2-onix",
+    "canonicalName": "Onix",
+    "jpName": "イワーク",
+    "setName": "Vending Series 2",
+    "localId": "Series 2",
+    "releaseDate": "1998-06-19",
+    "imageFile": "vending2-onix.webp"
+  },
+  {
+    "id": "jp-vending3-growlithe",
+    "canonicalName": "Growlithe",
+    "jpName": "ガーディ",
+    "setName": "Vending Series 3",
+    "localId": "Series 3",
+    "releaseDate": "1998-11-24",
+    "imageFile": "vending3-growlithe.webp"
+  },
+  {
+    "id": "jp-vending3-machoke",
+    "canonicalName": "Machoke",
+    "jpName": "ゴーリキー",
+    "setName": "Vending Series 3",
+    "localId": "Series 3",
+    "releaseDate": "1998-11-24",
+    "imageFile": "vending3-machoke.webp"
+  },
+  {
+    "id": "jp-vending3-rhydon",
+    "canonicalName": "Rhydon",
+    "jpName": "サイドン",
+    "setName": "Vending Series 3",
+    "localId": "Series 3",
+    "releaseDate": "1998-11-24",
+    "imageFile": "vending3-rhydon.webp"
+  },
+  {
+    "id": "jp-vending3-seadra",
+    "canonicalName": "Seadra",
+    "jpName": "シードラ",
+    "setName": "Vending Series 3",
+    "localId": "Series 3",
+    "releaseDate": "1998-11-24",
+    "imageFile": "vending3-seadra.webp"
+  },
+  {
+    "id": "jp-vs-061",
+    "canonicalName": "Janine's Beedrill",
+    "jpName": "アンズのスピアー",
+    "setName": "Pokémon VS",
+    "localId": "061/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-061.webp"
+  },
+  {
+    "id": "jp-vs-062",
+    "canonicalName": "Janine's Arbok",
+    "jpName": "アンズのアーボック",
+    "setName": "Pokémon VS",
+    "localId": "062/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-062.webp"
+  },
+  {
+    "id": "jp-vs-063",
+    "canonicalName": "Janine's Venomoth",
+    "jpName": "アンズのモルフォン",
+    "setName": "Pokémon VS",
+    "localId": "063/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-063.webp"
+  },
+  {
+    "id": "jp-vs-064",
+    "canonicalName": "Janine's Weezing",
+    "jpName": "アンズのマタドガス",
+    "setName": "Pokémon VS",
+    "localId": "064/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-064.webp"
+  },
+  {
+    "id": "jp-vs-065",
+    "canonicalName": "Janine's Ariados",
+    "jpName": "アンズのアリアドス",
+    "setName": "Pokémon VS",
+    "localId": "065/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-065.webp"
+  },
+  {
+    "id": "jp-vs-066",
+    "canonicalName": "Janine's Crobat",
+    "jpName": "アンズのクロバット",
+    "setName": "Pokémon VS",
+    "localId": "066/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-066.webp"
+  },
+  {
+    "id": "jp-vs-067",
+    "canonicalName": "Janine's Shuckle",
+    "jpName": "アンズのツボツボ",
+    "setName": "Pokémon VS",
+    "localId": "067/141",
+    "releaseDate": "2001-07-19",
+    "imageFile": "vs-067.webp"
+  },
+  {
+    "id": "jp-p-027",
+    "canonicalName": "Touch Generation Change!",
+    "jpName": "タッチ世代交代！",
+    "setName": "P Promotional",
+    "localId": "027/P",
+    "releaseDate": "2002-07-13",
+    "imageFile": "p-027.webp"
+  },
+  {
+    "id": "jp-play-008",
+    "canonicalName": "Pokémon Card Fan",
+    "jpName": "ポケモンカードファン",
+    "setName": "PLAY Promotional",
+    "localId": "008/PLAY",
+    "releaseDate": "2003-04-01",
+    "imageFile": "play-008.webp"
+  },
+  {
+    "id": "jp-smp-286",
+    "canonicalName": "Psyduck (Munch)",
+    "jpName": "コダック",
+    "setName": "SM-P Promotional",
+    "localId": "286/SM-P",
+    "releaseDate": "2018-11-02",
+    "imageFile": "smp-286.webp"
+  }
+]

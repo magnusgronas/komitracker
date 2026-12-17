@@ -2,6 +2,7 @@ package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardRepository
 import dev.gronas.komitracker.db.CardSort
+import dev.gronas.komitracker.db.CardTile
 import io.ktor.htmx.HxSwap
 import io.ktor.htmx.html.hx
 import io.ktor.server.application.Application
@@ -84,14 +85,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                     p { +"Total amount of cards ${cards.count { it.lang == "en" }} (en), ${cards.count { it.lang == "ja" }} (jp)" }
                     div("card-grid") {
                         for (card in cards) {
-                            div("card-tile") {
-                                card.imagePath?.let { path ->
-                                    img(alt = card.name, src = "/images/$path", classes = "card-image") {
-                                        attributes["loading"] = "lazy"
-                                    }
-                                }
-                                p { +card.name }
-                            }
+                            cardTile(card)
                         }
                     }
 
