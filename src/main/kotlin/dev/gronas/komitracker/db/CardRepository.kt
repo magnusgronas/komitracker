@@ -1,8 +1,10 @@
 package dev.gronas.komitracker.db
 
+import jdk.internal.classfile.impl.Util.arrayOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.*
@@ -17,6 +19,8 @@ data class CardTile(
     val setName: String,
     val imagePath: String?
 )
+
+enum class CardSort { DATE_ASC, DATE_DESC, NAME }
 
 private fun ResultRow.toCardTile() = CardTile(
     cardId = this[Cards.id].value,
@@ -65,10 +69,27 @@ class CardRepository(private val db: Database) {
         }
     }
 
-    suspend fun getAllCards(): List<CardTile> = dbQuery {
+    suspend fun getAllCards(sort: CardSort = CardSort.DATE_DESC): List<CardTile> = dbQuery {
+        val order = when (sort) {
+            CardSort.DATE_ASC -> arrayOf(
+                Cards.releaseDate to SortOrder.ASC_NULLS_LAST,
+                CardVersions.localId to SortOrder.ASC_NULLS_LAST
+            )
+
+            CardSort.DATE_DESC -> arrayOf(
+                Cards.releaseDate to SortOrder.DESC_NULLS_LAST,
+                CardVersions.localId to SortOrder.DESC_NULLS_LAST
+            )
+
+            CardSort.NAME -> arrayOf(
+                Cards.canonicalName to SortOrder.ASC
+            )
+        }
+
         (Cards innerJoin CardVersions)
             .selectAll()
             .where { CardVersions.lang eq Cards.selectedLang }
+            .orderBy(*order)
             .map { it.toCardTile() }
     }
 

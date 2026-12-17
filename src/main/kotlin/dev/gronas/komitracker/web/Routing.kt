@@ -1,6 +1,7 @@
 package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardRepository
+import dev.gronas.komitracker.db.CardSort
 import io.ktor.htmx.HxSwap
 import io.ktor.htmx.html.hx
 import io.ktor.server.application.Application
@@ -73,7 +74,12 @@ fun Application.configureHtmx(repo: CardRepository) {
             }
 
             hx.get {
-                val cards = repo.getAllCards()
+                val sort = when (call.request.queryParameters["sort"]) {
+                    "date_asc" -> CardSort.DATE_ASC
+                    "name" -> CardSort.NAME
+                    else -> CardSort.DATE_DESC
+                }
+                val cards = repo.getAllCards(sort)
                 call.respondHtmlPartial {
                     p { +"Total amount of cards ${cards.count { it.lang == "en" }} (en), ${cards.count { it.lang == "ja" }} (jp)" }
                     div("card-grid") {
