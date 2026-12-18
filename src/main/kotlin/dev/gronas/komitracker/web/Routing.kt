@@ -5,14 +5,17 @@ import dev.gronas.komitracker.db.CardSort
 import dev.gronas.komitracker.db.CardTile
 import io.ktor.htmx.HxSwap
 import io.ktor.htmx.html.hx
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.html.respondHtml
 import io.ktor.server.html.respondHtmlPartial
 import io.ktor.server.htmx.hx
 import io.ktor.server.http.content.staticFiles
 import io.ktor.server.http.content.staticResources
+import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlinx.html.body
@@ -48,32 +51,14 @@ fun Application.configureHtmx(repo: CardRepository) {
                 pageLayout {
                     div {
                         id = "content"
-                        button {
-                            id = "cards-button"
-                            attributes.hx {
-                                get = "/cards"
-                                target = "#result"
-                                swap = HxSwap.innerHtml
-                                trigger = "click"
-                            }
-                            +"Load data"
-                        }
-
-                        div {
-                            id = "result"
-                            +"Cards will load here"
-                        }
+                        attributes["hx-get"] = "/cards"
+                        attributes["hx-trigger"] = "load"
                     }
-                    cardGrid()
                 }
             }
         }
 
         route("cards") {
-            get {
-                call.respondText("This is an htmx endpoint")
-            }
-
             hx.get {
                 val sort = when (call.request.queryParameters["sort"]) {
                     "date_asc" -> CardSort.DATE_ASC
@@ -92,11 +77,14 @@ fun Application.configureHtmx(repo: CardRepository) {
                 }
             }
 
-            hx {
-                target("#result") {
-                    get {
-                        call.respondText("<p>Data loaded with htmx!</p>")
-                    }
+            post("/{id}/toggle-owned") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Missing id")
+                val updated = repo.toggleOwned(id)
+                    ?: return@post call.respond(HttpStatusCode.NotFound, "Card not found")
+
+                call.respondHtmlPartial {
+                    toggleOwnedButton(updated)
                 }
             }
         }

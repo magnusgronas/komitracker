@@ -179,6 +179,9 @@ suspend fun seedCards(
             "2015xy-4" -> "mcdonalds"
             "2016xy-7" -> "mcdonalds"
             "2022swsh-14" -> "mcdonalds"
+            "basep-32" -> "Promo"
+            "basep-43" -> "Promo"
+            "xyp-XY187" -> "Promo"
             else -> detailsById[id]?.rarity
         }
 

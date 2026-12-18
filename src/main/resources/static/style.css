@@ -1,22 +1,14 @@
 @font-face {
-  font-family: "Pokemon Hollow";
-  src: url("/static/fonts/Pokemon_Hollow.ttf") format("truetype");
+  font-family: "Pixelify Sans";
+  src: url("/static/fonts/PixelifySans.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Pokemon Solid";
-  src: url("/static/fonts/Pokemon_Solid.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Press Start 2P";
-  src: url("/static/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-family: "Tiny5";
+  src: url("/static/fonts/Tiny5.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -104,10 +96,136 @@ select {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1rem;
   max-width: 1200px;
-  /* margin: 0 auto; */
+  margin: 0 auto;
   padding: 1rem;
 }
 
+.pkmn-card {
+  font-family: "Pixelify Sans", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.pkmn-card:has(.not-owned) .card-image {
+  filter: grayscale(100%);
+  opacity: 0.45;
+  transition:
+    filter 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.pkmn-card:has(.not-owned):hover .card-image {
+  filter: grayscale(40%);
+  opacity: 0.75;
+}
+
+.card-image-wrapper {
+  position: relative;
+  border-radius: 7px;
+  cursor: pointer;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.26);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.pkmn-card:hover .card-image-wrapper {
+  transform: scale(1.03, 1.03) translateY(-5px);
+  transition-duration: 200ms;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.badge {
+  position: absolute;
+  z-index: 1;
+  background-color: var(--surface);
+  padding: 0.1em 0.4em;
+  border: 1px solid black;
+}
+
+.badge-jp {
+  top: 0.2em;
+  left: 0.2em;
+}
+
+.badge-price {
+  top: 0.2em;
+  left: 0.2em;
+}
+
 .card-image {
+  width: 100%;
   aspect-ratio: 63 / 88;
+  object-fit: cover;
+  border-radius: 7px;
+  border: 2px solid black;
+}
+
+.card-no-image {
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  background-color: var(--bg);
+  border: 2px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-title {
+  margin: 0.55rem 0 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-data {
+  font-family: "Tiny5", sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.rarity-icon {
+  height: 1em;
+  margin-bottom: 1px;
+}
+
+.card-number-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.toggle-owned-btn {
+  margin-top: auto;
+  padding: 0.35rem 0.6rem;
+  border-radius: 2px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 2px 2px black;
+}
+
+.toggle-owned-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 black;
+}
+
+.pixel-frame {
+  border: 2px solid transparent;
+  border-image-slice: 2;
+  border-image-width: 2;
+  border-image-outset: 0;
+  border-image-source: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6'><path d='M2 0h2v1H2zm-1 1h1v1H1zm3 0h1v1H4zM0 2h1v2H0zm5 0h1v2H5zM1 4h1v1H1zm3 0h1v1H4zm-2 1h2v1H2z' fill='%231f2937'/></svg>");
 }

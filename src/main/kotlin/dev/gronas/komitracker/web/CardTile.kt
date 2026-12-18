@@ -2,48 +2,78 @@ package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardTile
 import kotlinx.html.FlowContent
-import kotlinx.html.br
+import kotlinx.html.TagConsumer
+import kotlinx.html.button
 import kotlinx.html.div
 import kotlinx.html.h3
+import kotlinx.html.id
 import kotlinx.html.img
-import kotlinx.html.p
+import kotlinx.html.span
 
 fun FlowContent.cardTile(card: CardTile) {
-    div("pkmn-card") {
+    consumer.cardTile(card)
+}
 
+fun TagConsumer<*>.cardTile(card: CardTile) {
+    div("pkmn-card") {
+        id = "card-${card.cardId}"
         val hasImage = card.imagePath != null
-        if (hasImage) {
-            img(alt = card.name, src = "images/${card.imagePath}", classes = "card-image") {
-                attributes["loading"] = "lazy"
+        div("card-image-wrapper") {
+            if (hasImage) {
+                img(alt = card.name, src = "/images/${card.imagePath}", classes = "card-image") {
+                    attributes["loading"] = "lazy"
+                }
+            } else {
+                div("card-no-image") { +"No image" }
             }
-        } else {
-            div("card-no-image") { +"No image" }
+            if (card.jpOnly) {
+                span("badge badge-jp") { +"Jp Only" }
+            }
+            span("badge badge-price") { +"$12" }
         }
         h3("card-title") { +card.name }
-        div("card-data") { 
-            p { +card.setName }
-            p { +"${card.localId} • " }
-            img(alt = card.rarity, src = fetchRarityIcon(card.rarity), classes = "rarity-icon"){
-                attributes["loading"] = "lazy"
+        div("card-data") {
+            span { +card.setName }
+            div("card-number-row") {
+                span { +card.localId }
+                if (card.rarity != "None" && card.rarity != null) {
+                    span { +" • " }
+                    img(alt = card.rarity, src = fetchRarityIcon(card.rarity), classes = "rarity-icon") {
+                        attributes["loading"] = "lazy"
+                    }
+                    span { +if (card.rarity == "latios" || card.rarity == "mcdonalds") "Promo" else card.rarity }
+                }
             }
         }
+        toggleOwnedButton(card)
     }
 }
 
-fun fetchRarityIcon(rarity: String?): String? {
-    if (rarity == null) return null
-    val path = "images/rarities"
-    return when (rarity.lowercase()) {
-        "common" -> "$path/common.png"
-        "holo rare" -> "$path/rare.png"
-        "illustration rare" -> "$path/illustration_rare.png"
-        "latios" -> "$path/latios.png"
-        "pikachu rare" -> "$path/pikachu_rare.png"
-        "promo" -> "$path/promo.png"
-        "rare" -> "$path/rare.png"
-        "ultra rare" -> "$path/ultra_rare.png"
-        "uncommon" -> "$path/uncommon.png"
-        "mcdonalds" -> "$path/mcdonalds.png"
-        else -> null
+fun FlowContent.toggleOwnedButton(card: CardTile) = consumer.toggleOwnedButton(card)
+
+fun TagConsumer<*>.toggleOwnedButton(card: CardTile) {
+    val state = if (card.owned) "owned" else "not-owned"
+    button(classes = "toggle-owned-btn $state") {
+        attributes["hx-post"] = "/cards/${card.cardId}/toggle-owned"
+        attributes["hx-swap"] = "outerHTML"
+        +(if (card.owned) "Owned" else "Not owned")
     }
+}
+
+fun fetchRarityIcon(rarity: String): String {
+    val path = "/static/rarities"
+    val file = when (rarity.lowercase()) {
+        "common" -> "common.png"
+        "holo rare" -> "rare.png"
+        "illustration rare" -> "illustration_rare.png"
+        "latios" -> "latios.png"
+        "pikachu rare" -> "pikachu_rare.png"
+        "promo" -> "promo.png"
+        "rare" -> "rare.png"
+        "ultra rare" -> "ultra_rare.png"
+        "uncommon" -> "uncommon.png"
+        "mcdonalds" -> "mcdonalds.png"
+        else -> "common.png"
+    }
+    return "/static/rarities/$file"
 }
