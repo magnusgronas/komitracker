@@ -61,7 +61,6 @@ fun Application.configureHtmx(repo: CardRepository) {
                 }
                 val cards = repo.getAllCards(sort)
                 call.respondHtmlPartial {
-                    p { +"Total amount of cards ${cards.count { it.lang == "en" }} (en), ${cards.count { it.lang == "ja" }} (jp)" }
                     div("card-grid") {
                         for (card in cards) {
                             cardTile(card)

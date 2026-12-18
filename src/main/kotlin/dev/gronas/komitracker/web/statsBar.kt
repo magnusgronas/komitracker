@@ -6,9 +6,11 @@ import kotlinx.html.TagConsumer
 import kotlinx.html.div
 import kotlinx.html.h1
 import kotlinx.html.h2
+import kotlinx.html.img
 import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.style
+import kotlinx.html.title
 
 fun FlowContent.statsBar(stats: CardStats) {
     consumer.statsBar(stats)
@@ -42,6 +44,16 @@ fun TagConsumer<*>.statsBar(stats: CardStats) {
 
         div("hp-numbers") {
             +"${stats.ownedCount} / ${stats.totalCount}"
+        }
+    }
+
+    div("rarity-stats") {
+        for ((rarity, owned, total) in stats.byRarity) {
+            span("rarity-pill") {
+                title = rarity // hover tooltip shows the rarity name
+                img(alt = rarity, src = fetchRarityIcon(rarity), classes = "rarity-icon")
+                +"$owned/$total"
+            }
         }
     }
 }

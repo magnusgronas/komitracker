@@ -176,12 +176,8 @@ suspend fun seedCards(
 
         val rarity = when (id) {
             "tk-ex-latio-4" -> "latios"
-            "2015xy-4" -> "mcdonalds"
-            "2016xy-7" -> "mcdonalds"
-            "2022swsh-14" -> "mcdonalds"
-            "basep-32" -> "Promo"
-            "basep-43" -> "Promo"
-            "xyp-XY187" -> "Promo"
+            "2015xy-4", "2016xy-7", "2022swsh-14" -> "mcdonalds"
+            "basep-32", "basep-43", "xyp-XY187" -> "Promo"
             else -> detailsById[id]?.rarity
         }
 

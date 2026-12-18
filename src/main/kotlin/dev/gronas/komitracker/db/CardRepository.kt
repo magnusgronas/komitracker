@@ -34,12 +34,20 @@ data class CardStats(
     val totalJp: Int,
     val totalValue: Double = 0.0,
     val ownedValue: Double = 0.0,
-    val missingValue: Double = 0.0
+    val missingValue: Double = 0.0,
+    val byRarity: List<RarityStat>
 ) {
     val missing = totalCount - ownedCount
     val ownedPercent: Double = if (totalCount == 0) 0.0 else ownedCount * 100.0 / totalCount
     val missingPercent: Double = 100.0 - ownedPercent
 }
+
+@Serializable
+data class RarityStat(
+    val rarity: String,
+    val owned: Int,
+    val total: Int,
+)
 
 enum class CardSort { DATE_ASC, DATE_DESC, NAME }
 
@@ -141,24 +149,34 @@ class CardRepository(private val db: Database) {
     }
 
     suspend fun getStats(): CardStats = dbQuery {
-        val countCol = Cards.id.count()
-        val counts = Cards
-            .select(Cards.selectedLang, Cards.owned, countCol)
-            .groupBy(Cards.selectedLang, Cards.owned)
-            .associate { (it[Cards.selectedLang] to it[Cards.owned]) to it[countCol].toInt() }
+        val rows = (Cards innerJoin CardVersions)
+            .select(Cards.selectedLang, Cards.owned, CardVersions.rarity)
+            .where { CardVersions.lang eq Cards.selectedLang }
+            .map { Triple(it[Cards.selectedLang], it[Cards.owned], it[CardVersions.rarity]) }
 
-        val ownedEn = counts["en" to true] ?: 0
-        val ownedJa = counts["ja" to true] ?: 0
-        val totalEn = ownedEn + (counts["en" to false] ?: 0)
-        val totalJa = ownedJa + (counts["ja" to false] ?: 0)
+        val byRarity = rows
+            .filter { (_, _, rarity) -> !rarity.isNullOrBlank() && rarity != "None" }
+            .groupBy { (_, _, rarity) ->
+                rarity!!
+            }
+            .map { (rarity, items) ->
+                RarityStat(
+                    rarity,
+                    owned = items.count { (_, owned, _) -> owned },
+                    total = items.size
+                )
+            }
+            .sortedByDescending { it.total }
+
 
         CardStats(
-            totalCount = counts.values.sum(),
-            ownedCount = counts.filterKeys { (_, owned) -> owned }.values.sum(),
-            ownedEn = ownedEn,
-            ownedJp = ownedJa,
-            totalEn = totalEn,
-            totalJp = totalJa,
+            totalCount = rows.size,
+            ownedCount = rows.count { (_, owned, _) -> owned },
+            ownedEn = rows.count { (lang, owned, _) -> lang == "en" && owned },
+            ownedJp = rows.count { (lang, owned, _) -> lang == "ja" && owned },
+            totalEn = rows.count { (lang, _, _) -> lang == "en" },
+            totalJp = rows.count { (lang, _, _) -> lang == "ja" },
+            byRarity = byRarity
         )
     }
 }
