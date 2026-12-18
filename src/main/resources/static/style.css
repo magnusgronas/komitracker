@@ -85,6 +85,16 @@ select {
   background-size: 24px 24px;
 }
 
+/* .bg-grid { */
+/*   inset: 0; */
+/*   height: 100%; */
+/*   width: 100%; */
+/*   background-color: #D8F0D8; */
+/*   background-image: */
+/*     linear-gradient(to bottom, #E0F8E0 2px, transparent 2px); */
+/*   background-size: 18px 18px; */
+/* } */
+
 .main-logo {
   width: 10em;
   height: auto;
@@ -94,7 +104,7 @@ select {
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 1rem;
+  gap: 2rem;
   max-width: 1200px;
   margin: 0 auto;
   padding: 1rem;
@@ -221,11 +231,89 @@ select {
   transform: translate(2px, 2px);
   box-shadow: 0 0 0 black;
 }
+.stats-wrapper {
+  font-family: "Pixelify Sans", sans-serif;
+  max-width: 480px; /* compact battle-box feel; bump to 1200px if you want full width */
+  margin: 1.5rem auto;
+  padding: 0.75rem 1rem 0.6rem;
+  background-color: #f8f8d8;
+  border: 3px solid #506860;
+  border-radius: 14px 4px 14px 4px;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #d8d8b8,
+    4px 4px 0 rgba(80, 104, 96, 0.35);
+  color: #404040;
+  text-shadow: 1px 1px 0 #d8d8b8;
+}
 
-.pixel-frame {
-  border: 2px solid transparent;
-  border-image-slice: 2;
-  border-image-width: 2;
-  border-image-outset: 0;
-  border-image-source: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6'><path d='M2 0h2v1H2zm-1 1h1v1H1zm3 0h1v1H4zM0 2h1v2H0zm5 0h1v2H5zM1 4h1v1H1zm3 0h1v1H4zm-2 1h2v1H2z' fill='%231f2937'/></svg>");
+.hp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+
+.hp-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hp-level {
+  font-family: "Tiny5", sans-serif;
+  font-size: 0.95rem;
+}
+
+.hp-capsule {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #506860;
+  padding: 3px 3px 3px 8px;
+  border-radius: 999px;
+}
+
+.hp-label {
+  font-family: "Tiny5", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8b038;
+  text-shadow: 1px 1px 0 #383838;
+  line-height: 1;
+}
+
+.progress-track {
+  flex: 1;
+  height: 12px;
+  background-color: #384840;
+  border: 2px solid #f8f8f8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+/* Authentic GBA 2-tone HP colors (darker top 3px strip + bright main fill) */
+.progress-fill.hp-high {
+  background: linear-gradient(to bottom, #58d080 0 3px, #70f8a8 3px 100%);
+}
+
+.progress-fill.hp-mid {
+  background: linear-gradient(to bottom, #c8a800 0 3px, #f8e038 3px 100%);
+}
+
+.progress-fill.hp-low {
+  background: linear-gradient(to bottom, #b02820 0 3px, #f85838 3px 100%);
+}
+
+.hp-numbers {
+  font-family: "Tiny5", sans-serif;
+  text-align: right;
+  font-size: 0.95rem;
+  margin-top: 0.3rem;
+  letter-spacing: 0.05em;
 }

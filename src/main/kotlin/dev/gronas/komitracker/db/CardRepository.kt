@@ -2,9 +2,11 @@ package dev.gronas.komitracker.db
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -21,6 +23,23 @@ data class CardTile(
     val releaseDate: String?,
     val imagePath: String?
 )
+
+@Serializable
+data class CardStats(
+    val totalCount: Int,
+    val ownedCount: Int,
+    val ownedEn: Int,
+    val ownedJp: Int,
+    val totalEn: Int,
+    val totalJp: Int,
+    val totalValue: Double = 0.0,
+    val ownedValue: Double = 0.0,
+    val missingValue: Double = 0.0
+) {
+    val missing = totalCount - ownedCount
+    val ownedPercent: Double = if (totalCount == 0) 0.0 else ownedCount * 100.0 / totalCount
+    val missingPercent: Double = 100.0 - ownedPercent
+}
 
 enum class CardSort { DATE_ASC, DATE_DESC, NAME }
 
@@ -119,5 +138,27 @@ class CardRepository(private val db: Database) {
             .where { (Cards.id eq cardId) and (CardVersions.lang eq Cards.selectedLang) }
             .singleOrNull()
             ?.toCardTile()
+    }
+
+    suspend fun getStats(): CardStats = dbQuery {
+        val countCol = Cards.id.count()
+        val counts = Cards
+            .select(Cards.selectedLang, Cards.owned, countCol)
+            .groupBy(Cards.selectedLang, Cards.owned)
+            .associate { (it[Cards.selectedLang] to it[Cards.owned]) to it[countCol].toInt() }
+
+        val ownedEn = counts["en" to true] ?: 0
+        val ownedJa = counts["ja" to true] ?: 0
+        val totalEn = ownedEn + (counts["en" to false] ?: 0)
+        val totalJa = ownedJa + (counts["ja" to false] ?: 0)
+
+        CardStats(
+            totalCount = counts.values.sum(),
+            ownedCount = counts.filterKeys { (_, owned) -> owned }.values.sum(),
+            ownedEn = ownedEn,
+            ownedJp = ownedJa,
+            totalEn = totalEn,
+            totalJp = totalJa,
+        )
     }
 }
