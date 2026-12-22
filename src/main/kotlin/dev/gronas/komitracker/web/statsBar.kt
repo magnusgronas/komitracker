@@ -6,6 +6,7 @@ import kotlinx.html.TagConsumer
 import kotlinx.html.div
 import kotlinx.html.h1
 import kotlinx.html.h2
+import kotlinx.html.id
 import kotlinx.html.img
 import kotlinx.html.p
 import kotlinx.html.span
@@ -49,8 +50,8 @@ fun TagConsumer<*>.statsBar(stats: CardStats) {
 
     div("rarity-stats") {
         for ((rarity, owned, total) in stats.byRarity) {
-            span("rarity-pill") {
-                title = rarity // hover tooltip shows the rarity name
+            span(if (owned == total) "rarity-pill complete" else "rarity-pill") {
+                title = rarity
                 img(alt = rarity, src = fetchRarityIcon(rarity), classes = "rarity-icon")
                 +"$owned/$total"
             }

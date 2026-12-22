@@ -8,6 +8,9 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
@@ -50,6 +53,16 @@ data class RarityStat(
 )
 
 enum class CardSort { DATE_ASC, DATE_DESC, NAME }
+
+enum class OwnedFilter { ALL, OWNED, MISSING }
+
+data class CardFilter(
+    val query: String? = null,
+    val owned: OwnedFilter = OwnedFilter.ALL,
+    val lang: String? = null,
+    val sort: CardSort = CardSort.DATE_DESC
+
+)
 
 private fun ResultRow.toCardTile() = CardTile(
     cardId = this[Cards.id].value,
@@ -106,26 +119,46 @@ class CardRepository(private val db: Database) {
         }
     }
 
-    suspend fun getAllCards(sort: CardSort = CardSort.DATE_DESC): List<CardTile> = dbQuery {
-        val order = when (sort) {
+    suspend fun getAllCards(filter: CardFilter = CardFilter()): List<CardTile> = dbQuery {
+
+        val query = (Cards innerJoin CardVersions)
+            .selectAll()
+            .where { CardVersions.lang eq Cards.selectedLang }
+
+        when (filter.owned) {
+            OwnedFilter.OWNED -> query.andWhere { Cards.owned eq true }
+            OwnedFilter.MISSING -> query.andWhere { Cards.owned eq false }
+            OwnedFilter.ALL -> {}
+        }
+
+        if (!filter.lang.isNullOrBlank()) {
+            query.andWhere { Cards.selectedLang eq filter.lang }
+        }
+
+        if (!filter.query.isNullOrBlank()) {
+            val pattern = "%${filter.query.trim().lowercase()}%"
+            query.andWhere {
+                (Cards.canonicalName.lowerCase() like pattern) or (CardVersions.setName.lowerCase() like pattern) or (CardVersions.localId like pattern)
+            }
+        }
+
+        val order = when (filter.sort) {
             CardSort.DATE_ASC -> arrayOf(
                 Cards.releaseDate to SortOrder.ASC_NULLS_LAST,
-                CardVersions.localId to SortOrder.ASC_NULLS_LAST
+                CardVersions.localId to SortOrder.ASC_NULLS_LAST,
             )
 
             CardSort.DATE_DESC -> arrayOf(
                 Cards.releaseDate to SortOrder.DESC_NULLS_LAST,
-                CardVersions.localId to SortOrder.DESC_NULLS_LAST
+                CardVersions.localId to SortOrder.DESC_NULLS_LAST,
             )
 
             CardSort.NAME -> arrayOf(
-                Cards.canonicalName to SortOrder.ASC
+                Cards.canonicalName to SortOrder.ASC,
             )
         }
 
-        (Cards innerJoin CardVersions)
-            .selectAll()
-            .where { CardVersions.lang eq Cards.selectedLang }
+        query
             .orderBy(*order)
             .map { it.toCardTile() }
     }
