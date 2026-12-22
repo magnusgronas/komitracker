@@ -51,6 +51,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                         attributes["hx-get"] = "/cards"
                         attributes["hx-trigger"] = "load"
                     }
+                    filterBar()
                 }
             }
         }
@@ -82,7 +83,6 @@ fun Application.configureHtmx(repo: CardRepository) {
                             cardTile(card)
                         }
                     }
-
                 }
             }
 
