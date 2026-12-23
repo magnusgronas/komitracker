@@ -52,6 +52,7 @@ fun HTML.pageLayout(
         main("bg-grid") {
             content()
         }
+        filterBar()
         siteFooter()
     }
 }

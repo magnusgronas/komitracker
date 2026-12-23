@@ -50,6 +50,7 @@ body {
 
 main {
   flex: 1;
+  padding-inline: 1rem;
 }
 
 img,
@@ -71,7 +72,7 @@ select {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--accent-red);
+  background-color: #dc0a2d;
   border-bottom: 4px solid black;
 }
 
@@ -178,7 +179,6 @@ select {
   background-color: var(--bg);
   border: 2px dashed var(--border);
   color: var(--muted);
-  font-size: 0.85rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -202,6 +202,12 @@ select {
   gap: 0.15rem;
   font-size: 0.78rem;
   color: var(--muted);
+}
+
+.card-data > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rarity-icon {
@@ -353,4 +359,185 @@ select {
   bottom: 4rem;
   width: fit-content;
   margin: 1.5em auto 1em;
+
+  padding: 0.5rem 0.65rem;
+  background-color: #f8f8d8;
+  border: 3px solid #506860;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -2px 0 #d8d8b8,
+    4px 4px 0 rgba(80, 104, 96, 0.35);
+  font-family: "Pixelify Sans", sans-serif;
+}
+
+.floating-bar-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.filter-toggle-cb,
+.filter-toggle-btn {
+  display: none;
+}
+
+.filter-controls {
+  display: contents;
+}
+
+.floating-bar input[type="search"],
+.floating-bar select {
+  padding: 0.35em 0.65em;
+  background-color: var(--surface);
+  color: #404040;
+  border: 2px solid #506860;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.floating-bar select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 1.85rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23506860' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+}
+
+.floating-bar input[type="search"]:focus,
+.floating-bar select:focus {
+  border-color: var(--accent);
+}
+
+.floating-bar select option {
+  background-color: #f8f8d8;
+  color: #404040;
+}
+
+.filter-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.filter-label span {
+  font-family: "Tiny5", sans-serif;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 1rem 0;
+  }
+
+  .card-title {
+    font-size: 0.8rem;
+  }
+
+  .card-data {
+    font-size: 0.68rem;
+  }
+
+  .toggle-owned-btn {
+    padding: 0.25rem 0.35rem;
+    font-size: 0.72rem;
+  }
+
+  .floating-bar {
+    bottom: 2rem;
+    width: 95%;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .floating-bar-form {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .filter-search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .filter-search span {
+    display: none;
+  }
+
+  .filter-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+    padding: 0.32rem 0.65rem;
+    background-color: var(--surface);
+    color: #404040;
+    border: 2px solid #506860;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .filter-toggle-btn::after {
+    content: "▴";
+    font-size: 0.75rem;
+  }
+
+  .filter-toggle-cb:checked ~ .floating-bar-form .filter-toggle-btn {
+    background-color: var(--accent-yellow);
+  }
+
+  .filter-toggle-cb:checked ~ .floating-bar-form .filter-toggle-btn::after {
+    content: "▾";
+  }
+
+  /* Collapsed by default on mobile; pops up above the dock when toggled */
+  .filter-controls {
+    display: none;
+  }
+
+  .filter-toggle-cb:checked ~ .floating-bar-form .filter-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    bottom: calc(100% + 0.5rem);
+    padding: 0.55rem;
+    background-color: #f8f8d8;
+    border: 3px solid #506860;
+    border-radius: 10px;
+    box-shadow:
+      inset 0 2px 0 #ffffff,
+      inset 0 -2px 0 #d8d8b8,
+      4px 4px 0 rgba(80, 104, 96, 0.35);
+  }
+
+  .floating-bar input[type="search"],
+  .floating-bar select {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.82rem;
+    padding: 0.32rem 0.5rem;
+  }
+
+  .floating-bar select {
+    padding-right: 1.4rem;
+    background-position: right 0.35rem center;
+  }
+
+  .filter-label span {
+    font-size: 0.72rem;
+  }
 }

@@ -61,7 +61,6 @@ data class CardFilter(
     val owned: OwnedFilter = OwnedFilter.ALL,
     val lang: String? = null,
     val sort: CardSort = CardSort.DATE_DESC
-
 )
 
 private fun ResultRow.toCardTile() = CardTile(
