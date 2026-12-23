@@ -8,7 +8,6 @@ entity Cards {
     *canonical_name: text
     release_date: text
     *jp_only: boolean
-    notes: text
 }
 
 entity CardVersions {
