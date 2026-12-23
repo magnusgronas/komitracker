@@ -1,4 +1,4 @@
-@startuml komitracker sqlite db
+@startuml komitracker_sqlite_db
 hide circle
 skinparam Linetype ortho
 
@@ -7,9 +7,7 @@ entity Cards {
     --
     *canonical_name: text
     release_date: text
-    *owned: boolean
     *jp_only: boolean
-    *selected_lang: varchar(8)
     notes: text
 }
 
@@ -32,9 +30,9 @@ entity OwnedCopies {
     *card_id: integer <<FK>>
     lang: varchar(8)
     variant: text
-    quantity: integer
+    *quantity: integer
     price_paid_nok: integer
-    aquired_date: text
+    acquired_date: text
     notes: text
 }
 
