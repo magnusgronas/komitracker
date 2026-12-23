@@ -28,9 +28,10 @@ entity OwnedCopies {
     *id: integer <<PK>>
     --
     *card_id: integer <<FK>>
-    lang: varchar(8)
-    variant: text
+    *lang: varchar(8)
+    *variant: text
     *quantity: integer
+    condition: text
     price_paid_nok: integer
     acquired_date: text
     notes: text
