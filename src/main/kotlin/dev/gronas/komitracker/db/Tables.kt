@@ -7,7 +7,6 @@ object Cards : IntIdTable("cards") {
     val canonicalName = text("canonical_name")
     val releaseDate = text("release_date").nullable()
     val jpOnly = bool("jp_only").default(false)
-    val notes = text("notes").nullable()
 }
 
 object CardVersions : IntIdTable("card_versions") {
