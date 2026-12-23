@@ -30,6 +30,7 @@ object OwnedCopies : IntIdTable("owned_copies") {
     val lang = varchar("lang", 8).default("en")
     val variant = text("variant").default("normal")
     val quantity = integer("quantity").default(1)
+    val condition = text("condition").nullable()
     val pricePaidNok = integer("price_paid_nok").nullable()
     val acquiredDate = text("acquired_date").nullable()
     val notes = text("notes").nullable()
