@@ -1,14 +1,7 @@
 package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardTile
-import kotlinx.html.FlowContent
-import kotlinx.html.TagConsumer
-import kotlinx.html.button
-import kotlinx.html.div
-import kotlinx.html.h3
-import kotlinx.html.id
-import kotlinx.html.img
-import kotlinx.html.span
+import kotlinx.html.*
 
 fun FlowContent.cardTile(card: CardTile) {
     consumer.cardTile(card)
