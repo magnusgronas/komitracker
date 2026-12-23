@@ -6,9 +6,7 @@ import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 object Cards : IntIdTable("cards") {
     val canonicalName = text("canonical_name")
     val releaseDate = text("release_date").nullable()
-    val owned = bool("owned").default(false)
     val jpOnly = bool("jp_only").default(false)
-    val selectedLang = varchar("selected_lang", 8).default("en")
     val notes = text("notes").nullable()
 }
 
@@ -25,4 +23,14 @@ object CardVersions : IntIdTable("card_versions") {
     init {
         uniqueIndex(cardId, lang)
     }
+}
+
+object OwnedCopies : IntIdTable("owned_copies") {
+    val cardId = reference("card_id", Cards, onDelete = ReferenceOption.CASCADE)
+    val lang = varchar("lang", 8).default("en")
+    val variant = text("variant").default("normal")
+    val quantity = integer("quantity").default(1)
+    val pricePaidNok = integer("price_paid_nok").nullable()
+    val acquiredDate = text("acquired_date").nullable()
+    val notes = text("notes").nullable()
 }

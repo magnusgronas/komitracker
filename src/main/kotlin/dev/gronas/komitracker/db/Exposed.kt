@@ -17,7 +17,7 @@ fun initDatabase(): Database {
     TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
 
     transaction(database) {
-        SchemaUtils.create(Cards, CardVersions)
+        SchemaUtils.create(Cards, CardVersions, OwnedCopies)
     }
 
     return database
