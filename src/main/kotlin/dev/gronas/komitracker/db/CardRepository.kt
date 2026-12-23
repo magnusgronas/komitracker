@@ -2,71 +2,32 @@ package dev.gronas.komitracker.db
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
-data class CardTile(
-    val cardId: Int,
-    val owned: Boolean,
-    val jpOnly: Boolean,
-    val lang: String,
-    val name: String,
-    val rarity: String?,
-    val localId: String,
-    val setName: String,
-    val releaseDate: String?,
-    val imagePath: String?
+private fun ResultRow.toOwnedCopy() = OwnedCopy(
+    id = this[OwnedCopies.id].value,
+    cardId = this[OwnedCopies.cardId].value,
+    lang = this[OwnedCopies.lang],
+    variant = this[OwnedCopies.variant],
+    quantity = this[OwnedCopies.quantity],
+    condition = this[OwnedCopies.condition],
+    pricePaidNok = this[OwnedCopies.pricePaidNok],
+    acquiredDate = this[OwnedCopies.acquiredDate],
+    notes = this[OwnedCopies.notes],
 )
 
-@Serializable
-data class CardStats(
-    val totalCount: Int,
-    val ownedCount: Int,
-    val ownedEn: Int,
-    val ownedJp: Int,
-    val totalEn: Int,
-    val totalJp: Int,
-    val totalValue: Double = 0.0,
-    val ownedValue: Double = 0.0,
-    val missingValue: Double = 0.0,
-    val byRarity: List<RarityStat>
-) {
-    val missing = totalCount - ownedCount
-    val ownedPercent: Double = if (totalCount == 0) 0.0 else ownedCount * 100.0 / totalCount
-    val missingPercent: Double = 100.0 - ownedPercent
-}
-
-@Serializable
-data class RarityStat(
-    val rarity: String,
-    val owned: Int,
-    val total: Int,
-)
-
-enum class CardSort { DATE_ASC, DATE_DESC, NAME }
-
-enum class OwnedFilter { ALL, OWNED, MISSING }
-
-data class CardFilter(
-    val query: String? = null,
-    val owned: OwnedFilter = OwnedFilter.ALL,
-    val lang: String? = null,
-    val sort: CardSort = CardSort.DATE_DESC
-)
-
-private fun ResultRow.toCardTile() = CardTile(
-    cardId = this[Cards.id].value,
-    owned = this[Cards.owned],
-    jpOnly = this[Cards.jpOnly],
+private fun ResultRow.toCardVersionInfo() = CardVersionInfo(
+    id = this[CardVersions.id].value,
+    cardId = this[CardVersions.cardId].value,
     lang = this[CardVersions.lang],
-    name = this[Cards.canonicalName],
-    rarity = this[CardVersions.rarity],
+    apiId = this[CardVersions.apiId],
     localId = this[CardVersions.localId],
+    name = this[CardVersions.name],
+    rarity = this[CardVersions.rarity],
     setName = this[CardVersions.setName],
-    releaseDate = this[Cards.releaseDate],
-    imagePath = this[CardVersions.imagePath]
+    imagePath = this[CardVersions.imagePath],
 )
 
 class CardRepository(private val db: Database) {
@@ -205,19 +166,11 @@ class CardRepository(private val db: Database) {
         )
     }
 
-    suspend fun getLanguages(): List<String> = dbQuery { 
+    suspend fun getLanguages(): List<String> = dbQuery {
         Cards
             .select(Cards.selectedLang)
             .withDistinct()
             .orderBy(Cards.selectedLang to SortOrder.ASC)
             .map { it[Cards.selectedLang] }
-    }
-
-    data class CardUpdates(
-
-    )
-
-    suspend fun updateCard() = dbQuery { 
-
     }
 }
