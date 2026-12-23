@@ -37,30 +37,36 @@ fun FlowContent.filterBar(languages: List<String>) {
             div("filter-controls") {
                 label("filter-label") {
                     span { +"Owned" }
-                    select {
-                        name = "owned"
-                        option { value = "all"; +"All" }
-                        option { value = "owned"; +"Owned" }
-                        option { value = "missing"; +"Missing" }
+                    div("select-wrap") {
+                        select {
+                            name = "owned"
+                            option { value = "all"; +"All" }
+                            option { value = "owned"; +"Owned" }
+                            option { value = "missing"; +"Missing" }
+                        }
                     }
                 }
                 label("filter-label") {
                     span { +"Language" }
-                    select {
-                        name = "lang"
-                        option { value = ""; +"All" }
-                        for (lang in languages) {
-                            option { value = lang; +langLabel(lang) }
+                    div("select-wrap") {
+                        select {
+                            name = "lang"
+                            option { value = ""; +"All" }
+                            for (lang in languages) {
+                                option { value = lang; +langLabel(lang) }
+                            }
                         }
                     }
                 }
                 label("filter-label") {
                     span { +"Sort" }
-                    select {
-                        name = "sort"
-                        option { value = "date_desc"; +"Date Desc" }
-                        option { value = "date_asc"; +"Date Asc" }
-                        option { value = "name"; +"Name" }
+                    div("select-wrap") {
+                        select {
+                            name = "sort"
+                            option { value = "date_desc"; +"Date Desc" }
+                            option { value = "date_asc"; +"Date Asc" }
+                            option { value = "name"; +"Name" }
+                        }
                     }
                 }
             }
@@ -72,5 +78,5 @@ private fun langLabel(code: String) = when (code) {
     "en" -> "En"
     "ja" -> "Ja"
     "zh" -> "Ch"
-    else -> "${code.first().uppercase()} ++ ${code.last()}"
+    else -> code.replaceFirstChar { it.uppercase() }
 }

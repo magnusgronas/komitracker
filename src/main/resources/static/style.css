@@ -458,13 +458,33 @@ select {
     box-shadow 0.15s ease;
 }
 
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 0.55rem;
+  width: 10px;
+  height: 6px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='5' height='1' fill='%23506860'/%3E%3Crect x='1' y='1' width='3' height='1' fill='%23506860'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23506860'/%3E%3C/svg%3E")
+    no-repeat center / 100% 100%;
+  image-rendering: pixelated;
+  transition: transform 0.2s ease;
+}
+
+.select-wrap:has(select:open)::after {
+  transform: rotate(180deg);
+}
+
 .floating-bar select {
   appearance: none;
   cursor: pointer;
   padding-right: 1.85rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23506860' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.55rem center;
 }
 
 .floating-bar input[type="search"]:focus,
@@ -550,8 +570,15 @@ select {
   }
 
   .filter-toggle-btn::after {
-    content: "▴";
-    font-size: 0.75rem;
+    content: "";
+    width: 10px;
+    height: 6px;
+    flex-shrink: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='5' height='1' fill='%23506860'/%3E%3Crect x='1' y='1' width='3' height='1' fill='%23506860'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23506860'/%3E%3C/svg%3E")
+      no-repeat center / 100% 100%;
+    image-rendering: pixelated;
+    transform: rotate(180deg);
+    transition: transform 0.2s ease;
   }
 
   .filter-toggle-cb:checked ~ .floating-bar-form .filter-toggle-btn {
@@ -559,7 +586,7 @@ select {
   }
 
   .filter-toggle-cb:checked ~ .floating-bar-form .filter-toggle-btn::after {
-    content: "▾";
+    transform: rotate(0deg);
   }
 
   /* Collapsed by default on mobile; pops up above the dock when toggled */
@@ -593,9 +620,16 @@ select {
     padding: 0.32rem 0.5rem;
   }
 
+  .select-wrap {
+    width: 100%;
+  }
+
+  .select-wrap::after {
+    right: 0.35rem;
+  }
+
   .floating-bar select {
     padding-right: 1.4rem;
-    background-position: right 0.35rem center;
   }
 
   .filter-label span {
