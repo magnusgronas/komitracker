@@ -7,6 +7,7 @@ import kotlinx.html.HTML
 import kotlinx.html.MAIN
 import kotlinx.html.body
 import kotlinx.html.classes
+import kotlinx.html.div
 import kotlinx.html.footer
 import kotlinx.html.h1
 import kotlinx.html.head
@@ -18,6 +19,7 @@ import kotlinx.html.main
 import kotlinx.html.meta
 import kotlinx.html.p
 import kotlinx.html.script
+import kotlinx.html.span
 import kotlinx.html.title
 import java.time.Year
 import kotlin.time.Clock
@@ -52,20 +54,31 @@ fun HTML.pageLayout(
         main("bg-grid") {
             content()
         }
-        filterBar()
         siteFooter()
     }
 }
 
 fun BODY.siteHeader() {
-    header {
-        classes += "site-header"
-        h1 {
-            img(src = "/static/logo.svg", alt = "KomiTracker") {
-                classes += "main-logo"
+    header("site-header") {
+        div("header-inner") {
+            div("pokedex-lights") {
+                attributes["aria-hidden"] = "true"
+                span("pokedex-lens") {}
+                div("pokedex-leds") {
+                    span("pokedex-led led-red") {}
+                    span("pokedex-led led-yellow") {}
+                    span("pokedex-led led-green") {}
+                }
+            }
+            h1("header-logo") {
+                img(src = "/static/logo.svg", alt = "KomiTracker") {
+                    classes += "main-logo"
+                }
+            }
+            div("header-actions") {
+
             }
         }
-
     }
 }
 
