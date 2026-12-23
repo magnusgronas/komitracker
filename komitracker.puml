@@ -1,0 +1,43 @@
+@startuml komitracker sqlite db
+hide circle
+skinparam Linetype ortho
+
+entity Cards {
+    *id: integer <<PK>>
+    --
+    *canonical_name: text
+    release_date: text
+    *owned: boolean
+    *jp_only: boolean
+    *selected_lang: varchar(8)
+    notes: text
+}
+
+entity CardVersions {
+    *id: integer <<PK>>
+    --
+    *card_id: integer <<FK>>
+    *lang: varchar(8)
+    api_id: text
+    *local_id: text
+    *name: text
+    rarity: text
+    *set_name: text
+    image_path: text
+}
+
+entity OwnedCopies {
+    *id: integer <<PK>>
+    --
+    *card_id: integer <<FK>>
+    lang: varchar(8)
+    variant: text
+    quantity: integer
+    price_paid_nok: integer
+    aquired_date: text
+    notes: text
+}
+
+Cards ||--|{ CardVersions
+Cards ||--o{ OwnedCopies
+@enduml
