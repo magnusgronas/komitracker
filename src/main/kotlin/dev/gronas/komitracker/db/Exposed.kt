@@ -1,11 +1,10 @@
 package dev.gronas.komitracker.db
 
 import org.jetbrains.exposed.v1.jdbc.Database
-import java.io.File
-import io.ktor.server.application.*
-import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils.create
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.io.File
 import java.sql.Connection
 
 fun initDatabase(): Database {
@@ -17,7 +16,7 @@ fun initDatabase(): Database {
     TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
 
     transaction(database) {
-        SchemaUtils.create(Cards, CardVersions, OwnedCopies)
+        create(Cards, CardVersions, OwnedCopies)
     }
 
     return database

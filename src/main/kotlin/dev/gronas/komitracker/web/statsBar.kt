@@ -1,17 +1,7 @@
 package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardStats
-import kotlinx.html.FlowContent
-import kotlinx.html.TagConsumer
-import kotlinx.html.div
-import kotlinx.html.h1
-import kotlinx.html.h2
-import kotlinx.html.id
-import kotlinx.html.img
-import kotlinx.html.p
-import kotlinx.html.span
-import kotlinx.html.style
-import kotlinx.html.title
+import kotlinx.html.*
 
 fun FlowContent.statsBar(stats: CardStats) {
     consumer.statsBar(stats)

@@ -3,13 +3,7 @@ package dev.gronas.komitracker.db
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import org.jetbrains.exposed.v1.core.ResultRow
-import org.jetbrains.exposed.v1.core.SortOrder
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.like
-import org.jetbrains.exposed.v1.core.lowerCase
-import org.jetbrains.exposed.v1.core.or
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
@@ -217,5 +211,13 @@ class CardRepository(private val db: Database) {
             .withDistinct()
             .orderBy(Cards.selectedLang to SortOrder.ASC)
             .map { it[Cards.selectedLang] }
+    }
+
+    data class CardUpdates(
+
+    )
+
+    suspend fun updateCard() = dbQuery { 
+
     }
 }

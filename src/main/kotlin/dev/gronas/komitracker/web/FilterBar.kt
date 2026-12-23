@@ -1,17 +1,6 @@
 package dev.gronas.komitracker.web
 
-import dev.gronas.komitracker.db.CardFilter
-import dev.gronas.komitracker.db.CardRepository
-import kotlinx.html.FlowContent
-import kotlinx.html.InputType
-import kotlinx.html.div
-import kotlinx.html.form
-import kotlinx.html.id
-import kotlinx.html.input
-import kotlinx.html.label
-import kotlinx.html.option
-import kotlinx.html.select
-import kotlinx.html.span
+import kotlinx.html.*
 
 fun FlowContent.filterBar(languages: List<String>) {
     div("floating-bar") {
