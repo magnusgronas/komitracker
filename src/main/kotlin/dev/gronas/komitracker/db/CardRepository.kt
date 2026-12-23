@@ -6,7 +6,6 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.lowerCase
@@ -210,5 +209,13 @@ class CardRepository(private val db: Database) {
             totalJp = rows.count { (lang, _, _) -> lang == "ja" },
             byRarity = byRarity
         )
+    }
+
+    suspend fun getLanguages(): List<String> = dbQuery { 
+        Cards
+            .select(Cards.selectedLang)
+            .withDistinct()
+            .orderBy(Cards.selectedLang to SortOrder.ASC)
+            .map { it[Cards.selectedLang] }
     }
 }

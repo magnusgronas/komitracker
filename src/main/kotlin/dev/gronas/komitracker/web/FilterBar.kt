@@ -1,5 +1,7 @@
 package dev.gronas.komitracker.web
 
+import dev.gronas.komitracker.db.CardFilter
+import dev.gronas.komitracker.db.CardRepository
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
 import kotlinx.html.div
@@ -11,9 +13,8 @@ import kotlinx.html.option
 import kotlinx.html.select
 import kotlinx.html.span
 
-fun FlowContent.filterBar() {
+fun FlowContent.filterBar(languages: List<String>) {
     div("floating-bar") {
-        // Lives outside <form> so toggling the mobile drawer never triggers HTMX's form change event
         input(type = InputType.checkBox, classes = "filter-toggle-cb") {
             id = "filter-toggle"
         }
@@ -48,8 +49,9 @@ fun FlowContent.filterBar() {
                     select {
                         name = "lang"
                         option { value = ""; +"All" }
-                        option { value = "en"; +"En" }
-                        option { value = "ja"; +"Jp" }
+                        for (lang in languages) {
+                            option { value = lang; +langLabel(lang) }
+                        }
                     }
                 }
                 label("filter-label") {
@@ -64,4 +66,11 @@ fun FlowContent.filterBar() {
             }
         }
     }
+}
+
+private fun langLabel(code: String) = when (code) {
+    "en" -> "En"
+    "ja" -> "Ja"
+    "zh" -> "Ch"
+    else -> "${code.first().uppercase()} ++ ${code.last()}"
 }
