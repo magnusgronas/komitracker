@@ -103,7 +103,6 @@ data class CardVersionInput(
 
 data class CardDetail(
     val tile: CardTile,
-    val notes: String?,
     val versions: List<CardVersionInfo>,
     val copies: List<OwnedCopy>,
 )

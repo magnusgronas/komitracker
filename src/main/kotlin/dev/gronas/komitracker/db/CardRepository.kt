@@ -239,11 +239,6 @@ class CardRepository(private val db: Database) {
     }
 
     suspend fun getCardDetail(cardId: Int): CardDetail? = dbQuery {
-        val cardRow = Cards
-            .selectAll()
-            .where { Cards.id eq cardId }
-            .singleOrNull() ?: return@dbQuery null
-
         val tile = loadCardTile(cardId) ?: return@dbQuery null
 
         val versions = CardVersions
@@ -259,9 +254,8 @@ class CardRepository(private val db: Database) {
 
         CardDetail(
             tile = tile,
-            notes = cardRow[OwnedCopies.notes],
             versions = versions,
-            copies = copies
+            copies = copies,
         )
     }
 
