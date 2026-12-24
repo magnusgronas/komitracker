@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.time.LocalDate
 
 private fun ResultRow.toOwnedCopy() = OwnedCopy(
     id = this[OwnedCopies.id].value,
@@ -29,6 +30,8 @@ private fun ResultRow.toCardVersionInfo() = CardVersionInfo(
     setName = this[CardVersions.setName],
     imagePath = this[CardVersions.imagePath],
 )
+
+private fun String?.cleanOrNull(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
 class CardRepository(private val db: Database) {
     private suspend fun <T> dbQuery(block: () -> T): T =
@@ -57,7 +60,6 @@ class CardRepository(private val db: Database) {
             it[this.canonicalName] = canonicalName
             it[this.releaseDate] = releaseDate
             it[this.jpOnly] = jpOnly
-            it[selectedLang] = lang
         }
 
         CardVersions.insert {
@@ -72,105 +74,286 @@ class CardRepository(private val db: Database) {
         }
     }
 
-    suspend fun getAllCards(filter: CardFilter = CardFilter()): List<CardTile> = dbQuery {
-
-        val query = (Cards innerJoin CardVersions)
+    private fun loadAllTiles(): List<CardTile> {
+        val versionsByCard = CardVersions
             .selectAll()
-            .where { CardVersions.lang eq Cards.selectedLang }
+            .map { it.toCardVersionInfo() }
+            .groupBy { it.cardId }
 
-        when (filter.owned) {
-            OwnedFilter.OWNED -> query.andWhere { Cards.owned eq true }
-            OwnedFilter.MISSING -> query.andWhere { Cards.owned eq false }
-            OwnedFilter.ALL -> {}
+        val ownedLangsByCard = OwnedCopies
+            .select(OwnedCopies.cardId, OwnedCopies.lang)
+            .where { OwnedCopies.quantity greater 0 }
+            .groupBy(
+                keySelector = { it[OwnedCopies.cardId].value },
+                valueTransform = { it[OwnedCopies.lang] }
+            )
+
+        return Cards.selectAll().mapNotNull { row ->
+            val cardId = row[Cards.id].value
+            val versions = versionsByCard[cardId].orEmpty()
+            val ownedLangs = ownedLangsByCard[cardId]?.toSet().orEmpty()
+            val displayed = pickDisplayedVersion(versions, ownedLangs) ?: return@mapNotNull null
+
+            CardTile(
+                cardId = cardId,
+                owned = ownedLangs.isNotEmpty(),
+                jpOnly = row[Cards.jpOnly],
+                lang = displayed.lang,
+                name = row[Cards.canonicalName],
+                rarity = displayed.rarity,
+                localId = displayed.localId,
+                setName = displayed.setName,
+                releaseDate = row[Cards.releaseDate],
+                imagePath = displayed.imagePath
+            )
         }
+    }
 
-        if (!filter.lang.isNullOrBlank()) {
-            query.andWhere { Cards.selectedLang eq filter.lang }
-        }
+    private fun loadCardTile(cardId: Int): CardTile? {
+        val row = Cards
+            .selectAll()
+            .where { Cards.id eq cardId }
+            .singleOrNull() ?: return null
 
-        if (!filter.query.isNullOrBlank()) {
-            val pattern = "%${filter.query.trim().lowercase()}%"
-            query.andWhere {
-                (Cards.canonicalName.lowerCase() like pattern) or (CardVersions.setName.lowerCase() like pattern) or (CardVersions.localId like pattern)
+        val versions = CardVersions
+            .selectAll()
+            .where { CardVersions.cardId eq cardId }
+            .map { it.toCardVersionInfo() }
+
+        val ownedLangs = OwnedCopies
+            .select(OwnedCopies.lang)
+            .where { (OwnedCopies.cardId eq cardId) and (OwnedCopies.quantity greater 0) }
+            .map { it[OwnedCopies.lang] }
+            .toSet()
+
+        val displayed = pickDisplayedVersion(versions, ownedLangs) ?: return null
+
+        return CardTile(
+            cardId = cardId,
+            owned = ownedLangs.isNotEmpty(),
+            jpOnly = row[Cards.jpOnly],
+            lang = displayed.lang,
+            name = row[Cards.canonicalName],
+            rarity = displayed.rarity,
+            localId = displayed.localId,
+            setName = displayed.setName,
+            releaseDate = row[Cards.releaseDate],
+            imagePath = displayed.imagePath,
+        )
+    }
+
+    suspend fun getAllCards(filter: CardFilter = CardFilter()): List<CardTile> = dbQuery {
+        val search = filter.query?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+
+        val filtered = loadAllTiles().filter { card ->
+            val matchesOwned = when (filter.owned) {
+                OwnedFilter.OWNED -> card.owned
+                OwnedFilter.MISSING -> !card.owned
+                OwnedFilter.ALL -> true
             }
+            val matchesLang = filter.lang.isNullOrBlank() || card.lang.equals(filter.lang, ignoreCase = true)
+            val matchesQuery = search == null ||
+                    search in card.name.lowercase() ||
+                    search in card.setName.lowercase() ||
+                    search in card.localId.lowercase()
+
+            matchesOwned && matchesLang && matchesQuery
         }
 
-        val order = when (filter.sort) {
-            CardSort.DATE_ASC -> arrayOf(
-                Cards.releaseDate to SortOrder.ASC_NULLS_LAST,
-                CardVersions.localId to SortOrder.ASC_NULLS_LAST,
+        when (filter.sort) {
+            CardSort.DATE_ASC -> filtered.sortedWith(
+                compareBy<CardTile, String?>(nullsLast()) { it.releaseDate }
+                    .thenBy { it.localId }
             )
 
-            CardSort.DATE_DESC -> arrayOf(
-                Cards.releaseDate to SortOrder.DESC_NULLS_LAST,
-                CardVersions.localId to SortOrder.DESC_NULLS_LAST,
+            CardSort.DATE_DESC -> filtered.sortedWith(
+                compareBy<CardTile, String?>(nullsLast(reverseOrder())) { it.releaseDate }
+                    .thenByDescending { it.localId }
             )
 
-            CardSort.NAME -> arrayOf(
-                Cards.canonicalName to SortOrder.ASC,
-            )
+            CardSort.NAME -> filtered.sortedBy { it.name.lowercase() }
         }
-
-        query
-            .orderBy(*order)
-            .map { it.toCardTile() }
     }
 
     suspend fun toggleOwned(cardId: Int): CardTile? = dbQuery {
-        val current = Cards
+        val versions = CardVersions
             .selectAll()
-            .where { Cards.id eq cardId }
-            .singleOrNull() ?: return@dbQuery null
+            .where { CardVersions.cardId eq cardId }
+            .map { it.toCardVersionInfo() }
+        if (versions.isEmpty()) return@dbQuery null
 
-        val newOwned = !current[Cards.owned]
-        Cards.update({ Cards.id eq cardId }) {
-            it[owned] = newOwned
+        val hasCopies = !OwnedCopies
+            .selectAll()
+            .where { (OwnedCopies.cardId eq cardId) and (OwnedCopies.quantity greater 0) }
+            .empty()
+
+        if (hasCopies) {
+            OwnedCopies.deleteWhere { OwnedCopies.cardId eq cardId }
+        } else {
+            val defaultLang = pickDisplayedVersion(versions, emptySet())!!.lang
+            OwnedCopies.insert {
+                it[this.cardId] = cardId
+                it[lang] = defaultLang
+                it[variant] = "normal"
+                it[quantity] = 1
+                it[acquiredDate] = LocalDate.now().toString()
+            }
         }
-
-        (Cards innerJoin CardVersions)
-            .selectAll()
-            .where { (Cards.id eq cardId) and (CardVersions.lang eq Cards.selectedLang) }
-            .singleOrNull()
-            ?.toCardTile()
+        loadCardTile(cardId)
     }
 
     suspend fun getStats(): CardStats = dbQuery {
-        val rows = (Cards innerJoin CardVersions)
-            .select(Cards.selectedLang, Cards.owned, CardVersions.rarity)
-            .where { CardVersions.lang eq Cards.selectedLang }
-            .map { Triple(it[Cards.selectedLang], it[Cards.owned], it[CardVersions.rarity]) }
+        val tiles = loadAllTiles()
+        val copies = OwnedCopies
+            .selectAll()
+            .where { OwnedCopies.quantity greater 0 }
+            .map { it.toOwnedCopy() }
 
-        val byRarity = rows
-            .filter { (_, _, rarity) -> !rarity.isNullOrBlank() && rarity != "None" }
-            .groupBy { (_, _, rarity) ->
-                rarity!!
-            }
+        val byRarity = tiles
+            .filter { !it.rarity.isNullOrBlank() && it.rarity != "None" }
+            .groupBy { it.rarity!! }
             .map { (rarity, items) ->
                 RarityStat(
-                    rarity,
-                    owned = items.count { (_, owned, _) -> owned },
+                    rarity = rarity,
+                    owned = items.count { it.owned },
                     total = items.size
                 )
             }
             .sortedByDescending { it.total }
 
-
         CardStats(
-            totalCount = rows.size,
-            ownedCount = rows.count { (_, owned, _) -> owned },
-            ownedEn = rows.count { (lang, owned, _) -> lang == "en" && owned },
-            ownedJp = rows.count { (lang, owned, _) -> lang == "ja" && owned },
-            totalEn = rows.count { (lang, _, _) -> lang == "en" },
-            totalJp = rows.count { (lang, _, _) -> lang == "ja" },
-            byRarity = byRarity
+            totalCount = tiles.size,
+            ownedCount = tiles.count { it.owned },
+            ownedEn = tiles.count { it.lang == "en" && it.owned },
+            ownedJp = tiles.count { it.lang == "ja" && it.owned },
+            totalEn = tiles.count { it.lang == "en" },
+            totalJp = tiles.count { it.lang == "ja" },
+            totalCopies = copies.sumOf { it.quantity },
+            moneySpentNok = copies.sumOf { it.pricePaidNok ?: 0 },
+            byRarity = byRarity,
         )
     }
 
     suspend fun getLanguages(): List<String> = dbQuery {
-        Cards
-            .select(Cards.selectedLang)
-            .withDistinct()
-            .orderBy(Cards.selectedLang to SortOrder.ASC)
-            .map { it[Cards.selectedLang] }
+        loadAllTiles().map { it.lang }.distinct().sorted()
+    }
+
+    suspend fun getCardDetail(cardId: Int): CardDetail? = dbQuery {
+        val cardRow = Cards
+            .selectAll()
+            .where { Cards.id eq cardId }
+            .singleOrNull() ?: return@dbQuery null
+
+        val tile = loadCardTile(cardId) ?: return@dbQuery null
+
+        val versions = CardVersions
+            .selectAll()
+            .where { CardVersions.cardId eq cardId }
+            .map { it.toCardVersionInfo() }
+
+        val copies = OwnedCopies
+            .selectAll()
+            .where { OwnedCopies.cardId eq cardId }
+            .orderBy(OwnedCopies.acquiredDate to SortOrder.DESC_NULLS_LAST, OwnedCopies.id to SortOrder.DESC)
+            .map { it.toOwnedCopy() }
+
+        CardDetail(
+            tile = tile,
+            notes = cardRow[OwnedCopies.notes],
+            versions = versions,
+            copies = copies
+        )
+    }
+
+    suspend fun addOwnedCopy(cardId: Int, input: OwnedCopyInput): CardTile? = dbQuery {
+        val exists = !Cards.selectAll().where { Cards.id eq cardId }.empty()
+        if (!exists) return@dbQuery null
+
+        require(input.quantity > 0) { "Quantity must be greater than 0" }
+
+        OwnedCopies.insert {
+            it[this.cardId] = cardId
+            it[lang] = input.lang.trim().lowercase()
+            it[variant] = input.variant.trim().lowercase().ifEmpty { "normal" }
+            it[quantity] = input.quantity
+            it[condition] = input.condition.cleanOrNull()
+            it[pricePaidNok] = input.pricePaidNok
+            it[acquiredDate] = input.acquiredDate.cleanOrNull()
+            it[notes] = input.notes.cleanOrNull()
+        }
+
+        loadCardTile(cardId)
+    }
+
+    suspend fun updateOwnedCopy(copyId: Int, input: OwnedCopyInput): CardTile? = dbQuery {
+        val existing = OwnedCopies
+            .select(OwnedCopies.cardId)
+            .where { OwnedCopies.id eq copyId }
+            .singleOrNull() ?: return@dbQuery null
+
+        val cardId = existing[OwnedCopies.cardId].value
+
+        if (input.quantity <= 0) {
+            OwnedCopies.deleteWhere { OwnedCopies.id eq copyId }
+        } else {
+            OwnedCopies.update({ OwnedCopies.id eq copyId }) {
+                it[lang] = input.lang.trim().lowercase()
+                it[variant] = input.variant.trim().lowercase().ifEmpty { "normal" }
+                it[quantity] = input.quantity
+                it[condition] = input.condition.cleanOrNull()
+                it[pricePaidNok] = input.pricePaidNok
+                it[acquiredDate] = input.acquiredDate.cleanOrNull()
+                it[notes] = input.notes.cleanOrNull()
+            }
+        }
+
+        loadCardTile(cardId)
+    }
+
+    suspend fun deleteOwnedCopy(copyId: Int): CardTile? = dbQuery {
+        val existing = OwnedCopies
+            .select(OwnedCopies.cardId)
+            .where { OwnedCopies.id eq copyId }
+            .singleOrNull() ?: return@dbQuery null
+
+        val cardId = existing[OwnedCopies.cardId].value
+        OwnedCopies.deleteWhere { OwnedCopies.id eq copyId }
+
+        loadCardTile(cardId)
+    }
+
+    suspend fun upsertCardVersion(cardId: Int, input: CardVersionInput): CardTile? = dbQuery {
+        val cardExists = !Cards.selectAll().where { Cards.id eq cardId }.empty()
+        if (!cardExists) return@dbQuery null
+
+        val normalizedLang = input.lang.trim().lowercase()
+        val existing = CardVersions
+            .select(CardVersions.id)
+            .where { (CardVersions.cardId eq cardId) and (CardVersions.lang eq normalizedLang) }
+            .singleOrNull()
+
+        if (existing != null) {
+            CardVersions.update({ CardVersions.id eq existing[CardVersions.id] }) {
+                it[localId] = input.localId.trim()
+                it[name] = input.name.trim()
+                it[setName] = input.setName.trim()
+                it[rarity] = input.rarity.cleanOrNull()
+                it[imagePath] = input.imagePath.cleanOrNull()
+                it[apiId] = input.apiId.cleanOrNull()
+            }
+        } else {
+            CardVersions.insert {
+                it[this.cardId] = cardId
+                it[lang] = normalizedLang
+                it[localId] = input.localId.trim()
+                it[name] = input.name.trim()
+                it[setName] = input.setName.trim()
+                it[rarity] = input.rarity.cleanOrNull()
+                it[imagePath] = input.imagePath.cleanOrNull()
+                it[apiId] = input.apiId.cleanOrNull()
+            }
+        }
+
+        loadCardTile(cardId)
     }
 }
