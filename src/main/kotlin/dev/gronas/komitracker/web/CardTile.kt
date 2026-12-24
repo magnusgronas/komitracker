@@ -12,6 +12,12 @@ fun TagConsumer<*>.cardTile(card: CardTile) {
         id = "card-${card.cardId}"
         val hasImage = card.imagePath != null
         div("card-image-wrapper") {
+
+            // Clicking image opens modal
+            attributes["hx-get"] = "/cards/${card.cardId}"
+            attributes["hx-target"] = "#card-modal"
+            attributes["hx-swap"] = "innerHTML"
+
             if (hasImage) {
                 img(alt = card.name, src = "/images/${card.imagePath}", classes = "card-image") {
                     attributes["loading"] = "lazy"
@@ -22,7 +28,7 @@ fun TagConsumer<*>.cardTile(card: CardTile) {
             if (card.jpOnly) {
                 span("badge badge-jp") { +"Jp Only" }
             }
-            span("badge badge-price") { +"$12" }
+            // span("badge badge-price") { +"$12" }
         }
         h3("card-title") { +card.name }
         div("card-data") {
