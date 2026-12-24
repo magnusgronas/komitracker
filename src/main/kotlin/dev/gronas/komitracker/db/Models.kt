@@ -87,6 +87,8 @@ data class CardVersionInfo(
     val name: String,
     val rarity: String?,
     val setName: String,
+    val description: String? = null,
+    val variants: List<String> = emptyList(),
     val imagePath: String?,
 )
 
@@ -97,12 +99,24 @@ data class CardVersionInput(
     val name: String,
     val setName: String,
     val rarity: String? = null,
+    val description: String? = null,
+    val variants: List<String> = emptyList(),
     val imagePath: String? = null,
     val apiId: String? = null,
 )
 
 data class CardDetail(
     val tile: CardTile,
+    val dexId: Int?,
+    val category: String?,
+    val hp: Int?,
+    val types: List<String>,
+    val stage: String?,
+    val evolveFrom: String?,
+    val trainerType: String?,
+    val energyType: String?,
+    val description: String?,
+    val availableVariants: List<String>,
     val versions: List<CardVersionInfo>,
     val copies: List<OwnedCopy>,
 )

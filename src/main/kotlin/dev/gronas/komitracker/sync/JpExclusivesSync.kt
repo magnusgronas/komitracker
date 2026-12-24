@@ -18,6 +18,16 @@ data class JpExclusiveCard(
     val localId: String,
     val releaseDate: String? = null,
     val imageFile: String? = null,
+    val dexId: Int? = null,
+    val category: String? = null,
+    val hp: Int? = null,
+    val types: List<String> = emptyList(),
+    val stage: String? = null,
+    val evolveFrom: String? = null,
+    val trainerType: String? = null,
+    val energyType: String? = null,
+    val description: String? = null,
+    val variants: List<String> = emptyList(),
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -49,6 +59,16 @@ suspend fun seedJpExclusives(
             imagePath = if (hasImage) "ja/${card.imageFile}" else null,
             releaseDate = card.releaseDate,
             jpOnly = true,
+            dexId = card.dexId,
+            category = card.category,
+            hp = card.hp,
+            types = card.types,
+            stage = card.stage,
+            evolveFrom = card.evolveFrom,
+            trainerType = card.trainerType,
+            energyType = card.energyType,
+            description = card.description,
+            variants = card.variants,
         )
     }
     println("Seeded ${cards.size} Japanese-exclusive cards.")

@@ -28,10 +28,18 @@ private fun ResultRow.toCardVersionInfo() = CardVersionInfo(
     name = this[CardVersions.name],
     rarity = this[CardVersions.rarity],
     setName = this[CardVersions.setName],
+    description = this[CardVersions.description],
+    variants = this[CardVersions.variants].splitCsv(),
     imagePath = this[CardVersions.imagePath],
 )
 
 private fun String?.cleanOrNull(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
+
+private fun List<String>.toCsvOrNull(): String? =
+    mapNotNull { it.cleanOrNull() }.takeIf { it.isNotEmpty() }?.joinToString(",")
+
+private fun String?.splitCsv(): List<String> =
+    this?.split(",")?.mapNotNull { it.cleanOrNull() } ?: emptyList()
 
 class CardRepository(private val db: Database) {
     private suspend fun <T> dbQuery(block: () -> T): T =
@@ -47,7 +55,17 @@ class CardRepository(private val db: Database) {
         imagePath: String?,
         releaseDate: String? = null,
         canonicalName: String = name,
-        jpOnly: Boolean = false
+        jpOnly: Boolean = false,
+        dexId: Int? = null,
+        category: String? = null,
+        hp: Int? = null,
+        types: List<String> = emptyList(),
+        stage: String? = null,
+        evolveFrom: String? = null,
+        trainerType: String? = null,
+        energyType: String? = null,
+        description: String? = null,
+        variants: List<String> = emptyList(),
     ) = dbQuery {
         val exists = !CardVersions
             .selectAll()
@@ -60,6 +78,14 @@ class CardRepository(private val db: Database) {
             it[this.canonicalName] = canonicalName
             it[this.releaseDate] = releaseDate
             it[this.jpOnly] = jpOnly
+            it[this.dexId] = dexId
+            it[this.category] = category.cleanOrNull()
+            it[this.hp] = hp
+            it[this.types] = types.toCsvOrNull()
+            it[this.stage] = stage.cleanOrNull()
+            it[this.evolveFrom] = evolveFrom.cleanOrNull()
+            it[this.trainerType] = trainerType.cleanOrNull()
+            it[this.energyType] = energyType.cleanOrNull()
         }
 
         CardVersions.insert {
@@ -70,6 +96,8 @@ class CardRepository(private val db: Database) {
             it[this.name] = name
             it[this.rarity] = rarity
             it[this.setName] = setName
+            it[this.description] = description.cleanOrNull()
+            it[this.variants] = variants.toCsvOrNull()
             it[this.imagePath] = imagePath
         }
     }
@@ -239,6 +267,11 @@ class CardRepository(private val db: Database) {
     }
 
     suspend fun getCardDetail(cardId: Int): CardDetail? = dbQuery {
+        val cardRow = Cards
+            .selectAll()
+            .where { Cards.id eq cardId }
+            .singleOrNull() ?: return@dbQuery null
+
         val tile = loadCardTile(cardId) ?: return@dbQuery null
 
         val versions = CardVersions
@@ -252,8 +285,20 @@ class CardRepository(private val db: Database) {
             .orderBy(OwnedCopies.acquiredDate to SortOrder.DESC_NULLS_LAST, OwnedCopies.id to SortOrder.DESC)
             .map { it.toOwnedCopy() }
 
+        val displayed = versions.firstOrNull { it.lang.equals(tile.lang, ignoreCase = true) }
+
         CardDetail(
             tile = tile,
+            dexId = cardRow[Cards.dexId],
+            category = cardRow[Cards.category],
+            hp = cardRow[Cards.hp],
+            types = cardRow[Cards.types].splitCsv(),
+            stage = cardRow[Cards.stage],
+            evolveFrom = cardRow[Cards.evolveFrom],
+            trainerType = cardRow[Cards.trainerType],
+            energyType = cardRow[Cards.energyType],
+            description = displayed?.description,
+            availableVariants = displayed?.variants ?: emptyList(),
             versions = versions,
             copies = copies,
         )
@@ -332,6 +377,8 @@ class CardRepository(private val db: Database) {
                 it[name] = input.name.trim()
                 it[setName] = input.setName.trim()
                 it[rarity] = input.rarity.cleanOrNull()
+                it[description] = input.description.cleanOrNull()
+                it[variants] = input.variants.toCsvOrNull()
                 it[imagePath] = input.imagePath.cleanOrNull()
                 it[apiId] = input.apiId.cleanOrNull()
             }
@@ -343,6 +390,8 @@ class CardRepository(private val db: Database) {
                 it[name] = input.name.trim()
                 it[setName] = input.setName.trim()
                 it[rarity] = input.rarity.cleanOrNull()
+                it[description] = input.description.cleanOrNull()
+                it[variants] = input.variants.toCsvOrNull()
                 it[imagePath] = input.imagePath.cleanOrNull()
                 it[apiId] = input.apiId.cleanOrNull()
             }

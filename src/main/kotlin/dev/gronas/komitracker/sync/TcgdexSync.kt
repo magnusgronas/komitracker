@@ -24,9 +24,36 @@ data class CardBrief(
 )
 
 @Serializable
-data class CardDetail(
+data class TcgdexVariants(
+    val normal: Boolean = false,
+    val reverse: Boolean = false,
+    val holo: Boolean = false,
+    val firstEdition: Boolean = false,
+    val wPromo: Boolean = false,
+) {
+    fun toList(): List<String> = buildList {
+        if (normal) add("normal")
+        if (reverse) add("reverse")
+        if (holo) add("holo")
+        if (firstEdition) add("first_edition")
+        if (wPromo) add("w_promo")
+    }
+}
+
+@Serializable
+data class TcgdexCardDetail(
     val id: String,
-    val rarity: String? = null
+    val rarity: String? = null,
+    val category: String? = null,
+    val dexId: List<Int>? = null,
+    val hp: Int? = null,
+    val types: List<String>? = null,
+    val stage: String? = null,
+    val evolveFrom: String? = null,
+    val trainerType: String? = null,
+    val energyType: String? = null,
+    val description: String? = null,
+    val variants: TcgdexVariants? = null,
 )
 
 @Serializable
@@ -62,7 +89,7 @@ suspend fun fetchCardDetails(
     cardIds: Collection<String>,
     lang: String = "en",
     maxConcurrent: Int = 8,
-): Map<String, CardDetail> = coroutineScope {
+): Map<String, TcgdexCardDetail> = coroutineScope {
     val semaphore = Semaphore(maxConcurrent)
 
     cardIds.distinct().map { cardId ->
@@ -74,7 +101,7 @@ suspend fun fetchCardDetails(
                     HttpResponse.BodyHandlers.ofString(),
                 )
                 if (resp.statusCode() == 200) {
-                    json.decodeFromString<CardDetail>(resp.body())
+                    json.decodeFromString<TcgdexCardDetail>(resp.body())
                 } else {
                     println("Failed to fetch card $cardId (${resp.statusCode()})")
                     null
@@ -158,13 +185,14 @@ suspend fun seedCards(
     repo: CardRepository,
     cards: List<CardBrief>,
     setsById: Map<String, SetBrief>,
-    detailsById: Map<String, CardDetail>,
+    detailsById: Map<String, TcgdexCardDetail>,
     lang: String = "en",
     imagesDir: Path = Path.of("data/images/$lang")
 ) {
     for ((id, localId, name) in cards) {
         val setId = id.substringBeforeLast("-")
         val set = setsById[setId]
+        val detail = detailsById[id]
         val hasImage = Files.exists(imagesDir.resolve("$id.webp"))
         val officialCount = set?.cardCount?.official ?: 0
         val formattedLocalId = if (officialCount > 0) "$localId/$officialCount" else localId
@@ -173,7 +201,7 @@ suspend fun seedCards(
             "tk-ex-latio-4" -> "latios"
             "2015xy-4", "2016xy-7", "2022swsh-14" -> "mcdonalds"
             "basep-32", "basep-43", "xyp-XY187" -> "Promo"
-            else -> detailsById[id]?.rarity
+            else -> detail?.rarity
         }
 
         repo.insertIfMissing(
@@ -184,7 +212,17 @@ suspend fun seedCards(
             setName = set?.name ?: setId,
             rarity = rarity,
             imagePath = if (hasImage) "$lang/$id.webp" else null,
-            releaseDate = set?.releaseDate
+            releaseDate = set?.releaseDate,
+            dexId = detail?.dexId?.firstOrNull(),
+            category = detail?.category,
+            hp = detail?.hp,
+            types = detail?.types ?: emptyList(),
+            stage = detail?.stage,
+            evolveFrom = detail?.evolveFrom,
+            trainerType = detail?.trainerType,
+            energyType = detail?.energyType,
+            description = detail?.description,
+            variants = detail?.variants?.toList() ?: emptyList(),
         )
     }
     println("Seeded ${cards.size} cards into SQLite database.")
