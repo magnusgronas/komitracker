@@ -1,5 +1,5 @@
 document.addEventListener("htmx:afterSwap", (e) => {
-  if (e.target.id === "card-modal" && !e.tagert.open) e.target.showModal();
+  if (e.target.id === "card-modal" && !e.target.open) e.target.showModal();
 });
 
 document.addEventListener("click", (e) => {
