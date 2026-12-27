@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -21,6 +22,11 @@ data class CardBrief(
     val localId: String,
     val name: String,
     val image: String? = null
+)
+
+@Serializable
+data class TcgdexPricing(
+    val tcgplayer: JsonObject? = null
 )
 
 @Serializable
@@ -54,7 +60,24 @@ data class TcgdexCardDetail(
     val energyType: String? = null,
     val description: String? = null,
     val variants: TcgdexVariants? = null,
-)
+    val pricing: TcgdexPricing? = null,
+) {
+    fun allVariants(): List<String> = buildSet { 
+        variants?.toList()?.let(::addAll) 
+        pricing?.tcgplayer?.keys?.forEach { key -> 
+            when (key) {
+                "normal", "unlimited", "unlimited-normal" -> add("normal")
+                "reverse-holofoil" -> add("reverse")
+                "holofoil", "unlimited-holofoil" -> add("holo") 
+                "1st-edition", "1st-edition-normal" -> add("first_edition")
+                "1st-edition-holofoil" -> {
+                    add("holo")
+                    add("first_edition")
+                }
+            }
+        }
+    }.toList()
+}
 
 @Serializable
 data class CardCount(
@@ -222,7 +245,7 @@ suspend fun seedCards(
             trainerType = detail?.trainerType,
             energyType = detail?.energyType,
             description = detail?.description,
-            variants = detail?.variants?.toList() ?: emptyList(),
+            variants = detail?.allVariants() ?: emptyList(),
         )
     }
     println("Seeded ${cards.size} cards into SQLite database.")
