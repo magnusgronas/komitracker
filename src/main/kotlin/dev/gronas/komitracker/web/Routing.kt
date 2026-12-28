@@ -88,6 +88,19 @@ fun Application.configureHtmx(repo: CardRepository) {
 
             }
 
+            get("/{id}") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")
+                val detail = repo.getCardDetail(id)
+                    ?: return@get call.respond(HttpStatusCode.NotFound, "Card not found")
+
+                call.respondHtml {
+                    pageLayout {
+                        cardModal(detail)
+                    }
+                }
+            }
+
             hx.get("/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull()
                     ?: return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")

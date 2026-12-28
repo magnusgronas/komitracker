@@ -13,7 +13,7 @@ private fun ResultRow.toOwnedCopy() = OwnedCopy(
     lang = this[OwnedCopies.lang],
     variant = this[OwnedCopies.variant],
     quantity = this[OwnedCopies.quantity],
-    condition = this[OwnedCopies.condition],
+    condition = CardCondition.fromString(this[OwnedCopies.condition]),
     pricePaidNok = this[OwnedCopies.pricePaidNok],
     acquiredDate = this[OwnedCopies.acquiredDate],
     notes = this[OwnedCopies.notes],
@@ -222,6 +222,7 @@ class CardRepository(private val db: Database) {
             OwnedCopies.insert {
                 it[this.cardId] = cardId
                 it[lang] = defaultLang
+                it[condition] = CardCondition.NM.name
                 it[variant] = "normal"
                 it[quantity] = 1
                 it[acquiredDate] = LocalDate.now().toString()
@@ -315,7 +316,7 @@ class CardRepository(private val db: Database) {
             it[lang] = input.lang.trim().lowercase()
             it[variant] = input.variant.trim().lowercase().ifEmpty { "normal" }
             it[quantity] = input.quantity
-            it[condition] = input.condition.cleanOrNull()
+            it[condition] = input.condition?.name
             it[pricePaidNok] = input.pricePaidNok
             it[acquiredDate] = input.acquiredDate.cleanOrNull()
             it[notes] = input.notes.cleanOrNull()
@@ -339,7 +340,7 @@ class CardRepository(private val db: Database) {
                 it[lang] = input.lang.trim().lowercase()
                 it[variant] = input.variant.trim().lowercase().ifEmpty { "normal" }
                 it[quantity] = input.quantity
-                it[condition] = input.condition.cleanOrNull()
+                it[condition] = input.condition?.name
                 it[pricePaidNok] = input.pricePaidNok
                 it[acquiredDate] = input.acquiredDate.cleanOrNull()
                 it[notes] = input.notes.cleanOrNull()

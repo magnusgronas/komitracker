@@ -1,14 +1,137 @@
 package dev.gronas.komitracker.web
 
+import dev.gronas.komitracker.db.CardCondition
 import dev.gronas.komitracker.db.CardDetail
-import kotlinx.html.FlowContent
-import kotlinx.html.TagConsumer
-import kotlinx.html.dialog
+import dev.gronas.komitracker.db.OwnedCopy
+import kotlinx.html.*
+import java.time.LocalDate
 
 fun FlowContent.cardModal(card: CardDetail) {
-    cardModal(card)
+    consumer.cardModal(card)
 }
 
 fun TagConsumer<*>.cardModal(card: CardDetail) {
-    dialog {  }
+    div("pokedex-modal") {
+        h1 { +card.tile.name }
+        p { +card.tile.localId }
+        copyForm(card, card.copies.firstOrNull())
+    }
+}
+
+private fun variantLabel(variant: String): String = when (variant.lowercase()) {
+    "normal" -> "Normal"
+    "holo" -> "Holo"
+    "reverse" -> "Reverse"
+    "first_edition" -> "1st Edition"
+    "w_promo" -> "W Promo"
+    else -> variant.replace("_", " ").replaceFirstChar { it.uppercase() }
+}
+
+private fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
+    val owned = copy != null
+    val postUrl = if (owned) "/cards/${card.tile.cardId}/copies/${copy.id}" else "/cards/${card.tile.cardId}/copies"
+    val currentCond = copy?.condition ?: CardCondition.NM
+    val variants = card.availableVariants.ifEmpty { listOf("normal", "holo") }
+    val currentVar = copy?.variant ?: variants.first()
+    val currentDate = LocalDate.now().toString()
+    val currentLang = copy?.lang ?: card.tile.lang
+
+    form(classes = "copy-form") {
+        attributes["hx-post"] = postUrl
+        attributes["hx-target"] = "closest .pokedex-modal"
+        attributes["hx-swap"] = "outerHTML"
+
+        label {
+            span { +"Condition" }
+            select {
+                name = "condition"
+                for (cond in CardCondition.entries) {
+                    option {
+                        value = cond.name
+                        selected = cond == currentCond
+                        +cond.label
+                    }
+                }
+            }
+        }
+        label {
+            span { +"Language" }
+            select {
+                name = "lang"
+                optGroup("Common") {
+                    option { value = "en"; +"English" }
+                    option { value = "ja"; +"Japanese" }
+                    option { value = "zh"; +"Chinese" }
+                }
+                optGroup("Other") {
+                    option { value = "ko"; +"Korean" }
+                    option { value = "de"; +"German" }
+                    option { value = "fr"; +"French" }
+                    option { value = "es"; +"Spanish" }
+                    option { value = "it"; +"Italian" }
+                    option { value = "pt"; +"Portuguese" }
+                }
+            }
+        }
+        label {
+            span { +"Variant" }
+            select {
+                name = "variant"
+                for (v in variants) {
+                    option {
+                        value = v
+                        selected = v == currentVar
+                        +variantLabel(v)
+                    }
+                }
+            }
+        }
+        label {
+            span { +"Quantity" }
+            input(type = InputType.number) {
+                name = "quantity"
+                min = if (owned) "0" else "1"
+                value = copy?.quantity?.toString() ?: "1"
+            }
+        }
+        label {
+            span { +"Price paid" }
+            div("currency-input") {
+                input(type = InputType.number) {
+                    name = "price_paid_nok"
+                    min = "0"
+                    step = "1"
+                    attributes["inputmode"] = "numeric"
+                    placeholder = "0"
+                    value = copy?.pricePaidNok?.toString() ?: ""
+                }
+                span { +"NOK" }
+            }
+        }
+        label {
+            span { +"Date acquired" }
+            input(type = InputType.date) {
+                name = "date_acquired"
+                value = if (owned) copy.acquiredDate ?: "" else currentDate
+            }
+        }
+        label {
+            span { +"Notes" }
+            input(type = InputType.text) {
+                name = "notes"
+                value = copy?.notes ?: ""
+            }
+        }
+        button(type = ButtonType.submit) { 
+            +(if (owned) "Update" else "Add to Collection")
+        }
+        if (owned) {
+            button(type = ButtonType.button) { 
+                attributes["hx-post"] = "/cards/${card.tile.cardId}/copies/${copy.id}/delete"
+                attributes["hx-target"] = "closest .pokedex-modal"
+                attributes["hx-swap"] = "outerHTML"
+                +"Delete"
+            }
+        }
+    }
 }

@@ -46,6 +46,20 @@ enum class CardSort { DATE_ASC, DATE_DESC, NAME }
 
 enum class OwnedFilter { ALL, OWNED, MISSING }
 
+@Serializable
+enum class CardCondition(val label: String) {
+    NM("Near Mint"),
+    LP("Lightly Played"),
+    MP("Moderately Played"),
+    HP("Heavily Played"),
+    DMG("Damaged");
+
+    companion object {
+        fun fromString(value: String?): CardCondition? = 
+            entries.firstOrNull { it.name.equals(value?.trim(), ignoreCase = true) }
+    }
+}
+
 data class CardFilter(
     val query: String? = null,
     val owned: OwnedFilter = OwnedFilter.ALL,
@@ -60,7 +74,7 @@ data class OwnedCopy(
     val lang: String,
     val variant: String,
     val quantity: Int,
-    val condition: String?,
+    val condition: CardCondition?,
     val pricePaidNok: Int?,
     val acquiredDate: String?,
     val notes: String?,
@@ -71,7 +85,7 @@ data class OwnedCopyInput(
     val lang: String,
     val variant: String = "normal",
     val quantity: Int = 1,
-    val condition: String? = null,
+    val condition: CardCondition? = null,
     val pricePaidNok: Int? = null,
     val acquiredDate: String? = null,
     val notes: String? = null,

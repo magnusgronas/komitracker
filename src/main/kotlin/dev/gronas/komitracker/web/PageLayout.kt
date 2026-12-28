@@ -62,7 +62,7 @@ fun BODY.siteHeader() {
 
 fun BODY.siteFooter() {
     val year = Year.now()
-    footer {
+    footer("site-footer") {
         p {
             +Entities.copy
             +" $year Magnus Grønås. All rights reserved"
