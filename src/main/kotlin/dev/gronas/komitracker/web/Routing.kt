@@ -13,16 +13,6 @@ import kotlinx.html.div
 import kotlinx.html.id
 import java.io.File
 
-fun Application.configureRouting(repo: CardRepository) {
-    routing {
-
-        get("/") {
-            val cards = repo.getAllCards()
-            call.respondText("Loaded ${cards.size} Komiya cards!")
-        }
-    }
-}
-
 private fun Parameters.toOwnedCopyInput() = OwnedCopyInput(
     lang = this["lang"]?.takeIf { it.isNotBlank() } ?: "en",
     variant = this["variant"]?.takeIf { it.isNotBlank() } ?: "normal",
@@ -109,19 +99,6 @@ fun Application.configureHtmx(repo: CardRepository) {
                     statsBar(stats)
                 }
 
-            }
-
-            get("/{id}") {
-                val id = call.parameters["id"]?.toIntOrNull()
-                    ?: return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")
-                val detail = repo.getCardDetail(id)
-                    ?: return@get call.respond(HttpStatusCode.NotFound, "Card not found")
-
-                call.respondHtml {
-                    pageLayout {
-                        cardModal(detail)
-                    }
-                }
             }
 
             hx.get("/{id}") {

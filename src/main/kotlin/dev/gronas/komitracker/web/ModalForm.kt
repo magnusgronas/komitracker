@@ -123,22 +123,26 @@ fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
                 value = if (owned) copy.acquiredDate ?: "" else currentDate
             }
         }
-        label {
+        label("copy-field-full") {
             span { +"Notes" }
             input(type = InputType.text) {
                 name = "notes"
+                placeholder = "Where you got it, flaws, etc..."
                 value = copy?.notes ?: ""
             }
         }
-        button(type = ButtonType.submit) { 
-            +(if (owned) "Update" else "Add to Collection")
-        }
-        if (owned) {
-            button(type = ButtonType.button) { 
-                attributes["hx-post"] = "/cards/${card.tile.cardId}/copies/${copy.id}/delete"
-                attributes["hx-target"] = "closest .pokedex-modal"
-                attributes["hx-swap"] = "outerHTML"
-                +"Delete"
+        div("copy-actions") {
+            button(type = ButtonType.submit, classes = "btn-save") {
+                +(if (owned) "Update" else "Add to Collection")
+            }
+            if (owned) {
+                button(type = ButtonType.button, classes = "btn-delete") {
+                    attributes["hx-post"] = "/cards/${card.tile.cardId}/copies/${copy.id}/delete"
+                    attributes["hx-target"] = "closest .pokedex-modal"
+                    attributes["hx-swap"] = "outerHTML"
+                    attributes["hx-confirm"] = "Delete this copy?"
+                    +"Delete"
+                }
             }
         }
     }

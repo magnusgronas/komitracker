@@ -28,7 +28,7 @@
 
 .card-image-wrapper {
   position: relative;
-  border-radius: 7px;
+  border-radius: 11px;
   cursor: pointer;
   box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.26);
   transition:
@@ -65,7 +65,7 @@
   width: 100%;
   aspect-ratio: 63 / 88;
   object-fit: cover;
-  border-radius: 7px;
+  border-radius: 11px;
   border: 2px solid black;
 }
 
@@ -111,6 +111,19 @@
   display: flex;
   align-items: center;
   gap: 0.35em;
+  min-width: 0;
+}
+
+.card-number-row > * {
+  flex-shrink: 0;
+}
+
+.card-number-row > span:last-child {
+  flex-shrink: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .toggle-owned-btn {
