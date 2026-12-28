@@ -3,13 +3,14 @@ package dev.gronas.komitracker.web
 import dev.gronas.komitracker.db.CardTile
 import kotlinx.html.*
 
-fun FlowContent.cardTile(card: CardTile) {
+fun FlowContent.cardTile(card: CardTile, oob: Boolean = false) {
     consumer.cardTile(card)
 }
 
-fun TagConsumer<*>.cardTile(card: CardTile) {
+fun TagConsumer<*>.cardTile(card: CardTile, oob: Boolean = false) {
     div("pkmn-card") {
         id = "card-${card.cardId}"
+        if (oob) attributes["hx-swap-oob"] = "true"
         val hasImage = card.imagePath != null
         div("card-image-wrapper") {
 

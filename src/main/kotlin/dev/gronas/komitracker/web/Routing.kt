@@ -1,14 +1,18 @@
 package dev.gronas.komitracker.web
 
+import com.sun.net.httpserver.HttpsConfigurator
+import dev.gronas.komitracker.db.CardCondition
 import dev.gronas.komitracker.db.CardFilter
 import dev.gronas.komitracker.db.CardRepository
 import dev.gronas.komitracker.db.CardSort
+import dev.gronas.komitracker.db.OwnedCopyInput
 import dev.gronas.komitracker.db.OwnedFilter
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
 import io.ktor.server.htmx.*
 import io.ktor.server.http.content.*
+import io.ktor.server.request.receiveParameters
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.html.div
@@ -22,6 +26,31 @@ fun Application.configureRouting(repo: CardRepository) {
             val cards = repo.getAllCards()
             call.respondText("Loaded ${cards.size} Komiya cards!")
         }
+    }
+}
+
+private fun Parameters.toOwnedCopyInput() = OwnedCopyInput(
+    lang = this["lang"]?.takeIf { it.isNotBlank() } ?: "en",
+    variant = this["variant"]?.takeIf { it.isNotBlank() } ?: "normal",
+    quantity = this["quantity"]?.toIntOrNull() ?: 1,
+    condition = CardCondition.fromString(this["condition"]),
+    pricePaidNok = this["price_paid_nok"]?.toIntOrNull(),
+    acquiredDate = this["date_acquired"]?.takeIf { it.isNotBlank() },
+    notes = this["notes"]?.takeIf { it.isNotBlank() },
+)
+
+private suspend fun respondModalUpdate(
+    call: ApplicationCall,
+    repo: CardRepository,
+    cardId: Int
+) {
+    var detail = repo.getCardDetail(cardId)
+        ?: return call.respond(HttpStatusCode.NotFound, "Card not found")
+
+    call.response.headers.append("HX-Trigger", "statsChanged")
+    call.respondHtmlPartial {
+        cardModal(detail)
+        cardTile(detail.tile, oob = true)
     }
 }
 
@@ -123,6 +152,46 @@ fun Application.configureHtmx(repo: CardRepository) {
                     toggleOwnedButton(updated)
                 }
             }
+
+            post("/{id}/copies") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Invalid id")
+                val input = call.receiveParameters().toOwnedCopyInput()
+                if (input.quantity <= 0) {
+                    return@post call.respond(HttpStatusCode.BadRequest, "Quantity must be greater than 0")
+                }
+
+                repo.addOwnedCopy(id, input)
+                    ?: return@post call.respond(HttpStatusCode.NotFound, "Card not found")
+
+                respondModalUpdate(call, repo, id)
+            }
+
+            post("/{id}/copies/{copyId}") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Invalid id")
+                val copyId = call.parameters["copyId"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Invalid copyId")
+                val input = call.receiveParameters().toOwnedCopyInput()
+
+                repo.updateOwnedCopy(copyId, input)
+                    ?: return@post call.respond(HttpStatusCode.NotFound, "Copy not found")
+
+                respondModalUpdate(call, repo, id)
+            }
+
+            post("/{id}/copies/{copyId}/delete") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Invalid id")
+                val copyId = call.parameters["copyId"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Invalid copyId")
+
+                repo.deleteOwnedCopy(copyId)
+                    ?: return@post call.respond(HttpStatusCode.NotFound, "Copy not found")
+
+                respondModalUpdate(call, repo, id)
+            }
+
         }
     }
 }
