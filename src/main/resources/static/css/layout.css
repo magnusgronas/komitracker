@@ -1,0 +1,82 @@
+.site-header {
+  background-color: #dc0a2d;
+  border-bottom: 4px solid black;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.65rem 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-logo {
+  margin: 0;
+  grid-column: 2;
+}
+
+.header-actions {
+  justify-self: end;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pokedex-lights {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pokedex-lens {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid black;
+  background: radial-gradient(
+    circle at 35% 32%,
+    #9be7ff 0%,
+    #28a8f8 45%,
+    #1262a8 100%
+  );
+}
+
+.pokedex-leds {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 2px;
+}
+
+.pokedex-led {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid black;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.led-red {
+  background-color: #ff4d4d;
+}
+
+.led-yellow {
+  background-color: #ffdd33;
+}
+
+.led-green {
+  background-color: #44d662;
+}
+
+.main-logo {
+  width: 10em;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .pokedex-lights {
+    display: none;
+  }
+}

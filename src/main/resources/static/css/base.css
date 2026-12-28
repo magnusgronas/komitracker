@@ -1,0 +1,80 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/static/fonts/PixelifySans.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tiny5";
+  src: url("/static/fonts/Tiny5.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f6f3ea;
+  --surface: #fffdf7;
+  --border: #e5dec9;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #2a75bb;
+  --accent-yellow: #ffcb05;
+  --accent-red: #cc0000;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  line-height: 1.5;
+  background-color: var(--bg);
+}
+
+main {
+  flex: 1;
+  padding-inline: 1rem;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+.bg-grid {
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  background-image:
+    linear-gradient(to right, #80808012 1px, transparent 1px),
+    linear-gradient(to bottom, #80808012 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.rarity-icon {
+  height: 1em;
+  margin-bottom: 1px;
+}

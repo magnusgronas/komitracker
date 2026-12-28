@@ -12,146 +12,99 @@ fun FlowContent.cardModal(card: CardDetail) {
 
 fun TagConsumer<*>.cardModal(card: CardDetail) {
     div("pokedex-modal") {
-        h1 { +card.tile.name }
-        p { +card.tile.localId }
-        copyForm(card, card.copies.firstOrNull())
+        div("pm-topbar") {
+            div("pm-tile-tab") {
+                span("pm-title") { +"CARD INFO" }
+            }
+            div("pm-nav-bar") {
+                button(type = ButtonType.button, classes = "pm-close-button") {
+                    attributes["onclick"] = "this.closest('dialog')?.close()"
+                    +"CLOSE"
+                }
+            }
+        }
+        div("pm-body") {
+            div("pm-card-panel") {
+                div("pm-card-header") {
+                    card.dexId?.let { span("pm-dex") { +"#${it.toString().padStart(3, '0')}" } }
+                    span("pm-name") { +card.tile.name }
+                    span("pm-pokeball ${if (card.tile.owned) "owned" else ""}") {
+                        title = if (card.tile.owned) "Owned" else "Not owned"
+
+                    }
+                }
+                div("pm-image-frame") {
+                    if (card.tile.imagePath != null) {
+                        img(src = "/images/${card.tile.imagePath}", alt = card.tile.name, classes = "pm-card-image")
+                    } else {
+                        div("card-no-image") { +"No image" }
+                    }
+                }
+            }
+            div("pm-info-panel") {
+                pmRow("No") { +card.tile.localId }
+                pmRow("SET") { +card.tile.setName }
+                if (card.types.isNotEmpty()) {
+                    pmRow("Type") {
+                        // NOTE: future proofing ig, def wont have a dual type card in the future, but maybe the application will be expanded
+                        div("pm-types") {
+                            for (t in card.types) {
+                                span("pm-type type-${t.lowercase()}") { +t.uppercase() }
+                            }
+                        }
+                    }
+                }
+                card.hp?.let { pmRow("HP") { +"$it" } }
+                card.stage?.let { stage ->
+                    pmRow("STAGE") {
+                        +if (card.evolveFrom != null) "$stage (from ${card.evolveFrom})" else stage
+                    }
+                }
+                card.trainerType?.let { pmRow("CLASS") { +"Trainer • $it" } }
+                card.energyType?.let { pmRow("CLASS") { +"Energy • $it" } }
+                card.tile.rarity?.takeIf { it != "None" }?.let { rarity ->
+                    pmRow("RARITY") {
+                        img(src = fetchRarityIcon(rarity), alt = rarity, classes = "rarity-icon")
+                        +rarity
+                    }
+                }
+                card.tile.releaseDate?.let { pmRow("DATE") { +it } }
+
+            }
+        }
+        div("pm-memo-wrap") {
+            div("pm-memo-box") { +"TRAINER MEMO" }
+            div("pm-memo-box") {
+                card.description?.let { desc ->
+                    p("pm-flavor") { +desc }
+                }
+                if (card.copies.isEmpty()) {
+                    p("pm-empty-note") { +"Not in collection yet" }
+                    copyForm(card, null)
+                } else {
+                    for (copy in card.copies) {
+                        details("copy-accordion") {
+                            open = card.copies.size == 1
+                            summary("copy-summary") { 
+                                +"${copy.lang.uppercase()} • ${variantLabel(copy.variant)} • ${copy.condition?.name ?: "NM"} • ${copy.quantity}"
+                                copy.pricePaidNok?.let { +" • $it NOK" }
+                            }
+                            copyForm(card, copy)
+                        }
+                    }
+                    details("copy-accordion add-copy") { 
+                        summary("copy-summary") { +"+ Add another copy" }
+                        copyForm(card, null)
+                    }
+                }
+            }
+        }
     }
 }
 
-private val COMMON_LANGS = listOf(
-    "en" to "English",
-    "ja" to "Japanese",
-    "zh" to "Chinese",
-)
-
-private val OTHER_LANGS = listOf(
-    "ko" to "Korean",
-    "de" to "German",
-    "fr" to "French",
-    "es" to "Spanish",
-    "it" to "Italian",
-    "pt" to "Portuguese",
-)
-
-private fun variantLabel(variant: String): String = when (variant.lowercase()) {
-    "normal" -> "Normal"
-    "holo" -> "Holo"
-    "reverse" -> "Reverse"
-    "first_edition" -> "1st Edition"
-    "w_promo" -> "W Promo"
-    else -> variant.replace("_", " ").replaceFirstChar { it.uppercase() }
-}
-
-private fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
-    val owned = copy != null
-    val postUrl = if (owned) "/cards/${card.tile.cardId}/copies/${copy.id}" else "/cards/${card.tile.cardId}/copies"
-    val currentCond = copy?.condition ?: CardCondition.NM
-    val variants = card.availableVariants.ifEmpty { listOf("normal", "holo") }
-    val currentVar = copy?.variant ?: variants.first()
-    val currentDate = LocalDate.now().toString()
-    val currentLang = copy?.lang ?: card.tile.lang
-
-    form(classes = "copy-form") {
-        attributes["hx-post"] = postUrl
-        attributes["hx-target"] = "closest .pokedex-modal"
-        attributes["hx-swap"] = "outerHTML"
-
-        label {
-            span { +"Condition" }
-            select {
-                name = "condition"
-                for (cond in CardCondition.entries) {
-                    option {
-                        value = cond.name
-                        selected = cond == currentCond
-                        +cond.label
-                    }
-                }
-            }
-        }
-        label {
-            span { +"Language" }
-            select {
-                name = "lang"
-                optGroup("Common") {
-                    for ((code, label) in COMMON_LANGS) {
-                        option {
-                            value = code
-                            selected = code.equals(currentLang, ignoreCase = true)
-                            +label
-                        }
-                    }
-                }
-                optGroup("Other") {
-                    for ((code, label) in OTHER_LANGS) {
-                        option {
-                            value = code
-                            selected = code.equals(currentLang, ignoreCase = true)
-                            +label
-                        }
-                    }
-                }
-            }
-        }
-        label {
-            span { +"Variant" }
-            select {
-                name = "variant"
-                for (v in variants) {
-                    option {
-                        value = v
-                        selected = v == currentVar
-                        +variantLabel(v)
-                    }
-                }
-            }
-        }
-        label {
-            span { +"Quantity" }
-            input(type = InputType.number) {
-                name = "quantity"
-                min = if (owned) "0" else "1"
-                value = copy?.quantity?.toString() ?: "1"
-            }
-        }
-        label {
-            span { +"Price paid" }
-            div("currency-input") {
-                input(type = InputType.number) {
-                    name = "price_paid_nok"
-                    min = "0"
-                    step = "1"
-                    attributes["inputmode"] = "numeric"
-                    placeholder = "0"
-                    value = copy?.pricePaidNok?.toString() ?: ""
-                }
-                span { +"NOK" }
-            }
-        }
-        label {
-            span { +"Date acquired" }
-            input(type = InputType.date) {
-                name = "date_acquired"
-                value = if (owned) copy.acquiredDate ?: "" else currentDate
-            }
-        }
-        label {
-            span { +"Notes" }
-            input(type = InputType.text) {
-                name = "notes"
-                value = copy?.notes ?: ""
-            }
-        }
-        button(type = ButtonType.submit) { 
-            +(if (owned) "Update" else "Add to Collection")
-        }
-        if (owned) {
-            button(type = ButtonType.button) { 
-                attributes["hx-post"] = "/cards/${card.tile.cardId}/copies/${copy.id}/delete"
-                attributes["hx-target"] = "closest .pokedex-modal"
-                attributes["hx-swap"] = "outerHTML"
-                +"Delete"
-            }
-        }
+private fun FlowContent.pmRow(label: String, value: FlowContent.() -> Unit) {
+    div("pm-row") {
+        span("pm-label") { +label }
+        div("pm-value") { value() }
     }
 }

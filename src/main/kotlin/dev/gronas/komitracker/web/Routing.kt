@@ -1,18 +1,12 @@
 package dev.gronas.komitracker.web
 
-import com.sun.net.httpserver.HttpsConfigurator
-import dev.gronas.komitracker.db.CardCondition
-import dev.gronas.komitracker.db.CardFilter
-import dev.gronas.komitracker.db.CardRepository
-import dev.gronas.komitracker.db.CardSort
-import dev.gronas.komitracker.db.OwnedCopyInput
-import dev.gronas.komitracker.db.OwnedFilter
+import dev.gronas.komitracker.db.*
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
 import io.ktor.server.htmx.*
 import io.ktor.server.http.content.*
-import io.ktor.server.request.receiveParameters
+import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.html.div
@@ -44,7 +38,7 @@ private suspend fun respondModalUpdate(
     repo: CardRepository,
     cardId: Int
 ) {
-    var detail = repo.getCardDetail(cardId)
+    val detail = repo.getCardDetail(cardId)
         ?: return call.respond(HttpStatusCode.NotFound, "Card not found")
 
     call.response.headers.append("HX-Trigger", "statsChanged")

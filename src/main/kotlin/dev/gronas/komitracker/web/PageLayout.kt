@@ -18,7 +18,12 @@ fun HTML.pageLayout(
         script(src = "/static/htmx.min.js") {}
         script(src = "/static/modal.js") { defer = true }
 
-        link(rel = "stylesheet", href = "/static/style.css")
+        link(rel = "stylesheet", href = "/static/css/base.css")
+        link(rel = "stylesheet", href = "/static/css/layout.css")
+        link(rel = "stylesheet", href = "/static/css/cards.css")
+        link(rel = "stylesheet", href = "/static/css/stats.css")
+        link(rel = "stylesheet", href = "/static/css/filters.css")
+        link(rel = "stylesheet", href = "/static/css/modal.css")
         link(rel = "icon", href = "/static/favicon.ico")
         link(rel = "icon", type = "image/png", href = "/static/favicon-32x32.png") { sizes = "32x32" }
         link(rel = "icon", type = "image/png", href = "/static/favicon-16x16.png") { sizes = "16x16" }

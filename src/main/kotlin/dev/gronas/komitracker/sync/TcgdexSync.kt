@@ -62,13 +62,13 @@ data class TcgdexCardDetail(
     val variants: TcgdexVariants? = null,
     val pricing: TcgdexPricing? = null,
 ) {
-    fun allVariants(): List<String> = buildSet { 
-        variants?.toList()?.let(::addAll) 
-        pricing?.tcgplayer?.keys?.forEach { key -> 
+    fun allVariants(): List<String> = buildSet {
+        variants?.toList()?.let(::addAll)
+        pricing?.tcgplayer?.keys?.forEach { key ->
             when (key) {
                 "normal", "unlimited", "unlimited-normal" -> add("normal")
                 "reverse-holofoil" -> add("reverse")
-                "holofoil", "unlimited-holofoil" -> add("holo") 
+                "holofoil", "unlimited-holofoil" -> add("holo")
                 "1st-edition", "1st-edition-normal" -> add("first_edition")
                 "1st-edition-holofoil" -> {
                     add("holo")
@@ -227,6 +227,18 @@ suspend fun seedCards(
             else -> detail?.rarity
         }
 
+        val trainerType = when (id) {
+            "neo1-86" -> "Tool"
+            "neo4-92" -> "Stadium"
+            "neo1-100",
+            "neo1-101",
+            "ecard1-155",
+            "neo4-102",
+            "neo1-102" -> "Item"
+
+            else -> detail?.trainerType?.takeIf { detail.category == "Trainer" }
+        }
+
         repo.insertIfMissing(
             apiId = id,
             lang = lang,
@@ -242,8 +254,8 @@ suspend fun seedCards(
             types = detail?.types ?: emptyList(),
             stage = detail?.stage,
             evolveFrom = detail?.evolveFrom,
-            trainerType = detail?.trainerType,
-            energyType = detail?.energyType,
+            trainerType = trainerType,
+            energyType = detail?.energyType?.takeIf { detail.category == "Energy" },
             description = detail?.description,
             variants = detail?.allVariants() ?: emptyList(),
         )

@@ -4,7 +4,7 @@ import dev.gronas.komitracker.db.CardTile
 import kotlinx.html.*
 
 fun FlowContent.cardTile(card: CardTile, oob: Boolean = false) {
-    consumer.cardTile(card)
+    consumer.cardTile(card, oob)
 }
 
 fun TagConsumer<*>.cardTile(card: CardTile, oob: Boolean = false) {

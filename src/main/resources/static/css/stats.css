@@ -1,0 +1,114 @@
+.stats-wrapper {
+  font-family: "Pixelify Sans", sans-serif;
+  max-width: 480px;
+  margin: 1.5rem auto;
+  padding: 0.75rem 1rem 0.6rem;
+  background-color: #f8f8d8;
+  border: 3px solid #506860;
+  border-radius: 14px 4px 14px 4px;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #d8d8b8,
+    4px 4px 0 rgba(80, 104, 96, 0.35);
+  color: #404040;
+  text-shadow: 1px 1px 0 #d8d8b8;
+}
+
+.hp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+
+.hp-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hp-level {
+  font-family: "Tiny5", sans-serif;
+  font-size: 0.95rem;
+}
+
+.hp-capsule {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #506860;
+  padding: 3px 3px 3px 8px;
+  border-radius: 999px;
+}
+
+.hp-label {
+  font-family: "Tiny5", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8b038;
+  text-shadow: 1px 1px 0 #383838;
+  line-height: 1;
+}
+
+.progress-track {
+  flex: 1;
+  height: 12px;
+  background-color: #384840;
+  border: 2px solid #f8f8f8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.progress-fill.hp-high {
+  background: linear-gradient(to bottom, #58d080 0 3px, #70f8a8 3px 100%);
+}
+
+.progress-fill.hp-mid {
+  background: linear-gradient(to bottom, #c8a800 0 3px, #f8e038 3px 100%);
+}
+
+.progress-fill.hp-low {
+  background: linear-gradient(to bottom, #b02820 0 3px, #f85838 3px 100%);
+}
+
+.hp-numbers {
+  font-family: "Tiny5", sans-serif;
+  text-align: right;
+  font-size: 0.95rem;
+  margin-top: 0.3rem;
+  letter-spacing: 0.05em;
+}
+
+.rarity-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 560px;
+  margin: -0.75rem auto 1rem;
+  padding: 0 1rem;
+}
+
+.rarity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  background-color: #f8f8d8;
+  border: 2px solid #506860;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 rgba(80, 104, 96, 0.3);
+  font-family: "Tiny5", sans-serif;
+  font-size: 0.85rem;
+  color: #404040;
+}
+
+.rarity-pill.complete {
+  background-color: #d8f8dc;
+  border-color: #388850;
+}
