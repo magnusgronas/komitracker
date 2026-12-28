@@ -18,6 +18,21 @@ fun TagConsumer<*>.cardModal(card: CardDetail) {
     }
 }
 
+private val COMMON_LANGS = listOf(
+    "en" to "English",
+    "ja" to "Japanese",
+    "zh" to "Chinese",
+)
+
+private val OTHER_LANGS = listOf(
+    "ko" to "Korean",
+    "de" to "German",
+    "fr" to "French",
+    "es" to "Spanish",
+    "it" to "Italian",
+    "pt" to "Portuguese",
+)
+
 private fun variantLabel(variant: String): String = when (variant.lowercase()) {
     "normal" -> "Normal"
     "holo" -> "Holo"
@@ -59,17 +74,22 @@ private fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
             select {
                 name = "lang"
                 optGroup("Common") {
-                    option { value = "en"; +"English" }
-                    option { value = "ja"; +"Japanese" }
-                    option { value = "zh"; +"Chinese" }
+                    for ((code, label) in COMMON_LANGS) {
+                        option {
+                            value = code
+                            selected = code.equals(currentLang, ignoreCase = true)
+                            +label
+                        }
+                    }
                 }
                 optGroup("Other") {
-                    option { value = "ko"; +"Korean" }
-                    option { value = "de"; +"German" }
-                    option { value = "fr"; +"French" }
-                    option { value = "es"; +"Spanish" }
-                    option { value = "it"; +"Italian" }
-                    option { value = "pt"; +"Portuguese" }
+                    for ((code, label) in OTHER_LANGS) {
+                        option {
+                            value = code
+                            selected = code.equals(currentLang, ignoreCase = true)
+                            +label
+                        }
+                    }
                 }
             }
         }
