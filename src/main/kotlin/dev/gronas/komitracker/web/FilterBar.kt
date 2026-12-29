@@ -1,5 +1,6 @@
 package dev.gronas.komitracker.web
 
+import dev.gronas.komitracker.db.CardCondition
 import kotlinx.html.*
 
 fun FlowContent.filterBar(languages: List<String>) {
@@ -43,6 +44,18 @@ fun FlowContent.filterBar(languages: List<String>) {
                             option { value = ""; +"All" }
                             for (lang in languages) {
                                 option { value = lang; +langLabel(lang) }
+                            }
+                        }
+                    }
+                }
+                label("filter-label") { 
+                    span { +"Condition" }
+                    div("select-wrap") { 
+                        select { 
+                            name = "condition"
+                            option { value = ""; +"All" }
+                            for (cond in CardCondition.entries) {
+                                option { value = cond.name; +cond.name }
                             }
                         }
                     }

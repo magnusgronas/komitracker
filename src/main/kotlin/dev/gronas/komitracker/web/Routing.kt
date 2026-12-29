@@ -11,6 +11,8 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.html.div
 import kotlinx.html.id
+import kotlinx.html.p
+import kotlinx.html.span
 import java.io.File
 
 private fun Parameters.toOwnedCopyInput() = OwnedCopyInput(
@@ -41,7 +43,8 @@ private suspend fun respondModalUpdate(
 fun Application.configureHtmx(repo: CardRepository) {
     routing {
         staticResources("/static", "static") {
-            cacheControl { listOf(CacheControl.MaxAge(60 * 60 * 24 * 30)) }
+            if (developmentMode) listOf(CacheControl.NoCache(null))
+            else cacheControl { listOf(CacheControl.MaxAge(60 * 60 * 24 * 30)) }
         }
         staticFiles("/images", File("data/images")) {
             cacheControl { listOf(CacheControl.MaxAge(60 * 60 * 24 * 30)) }
@@ -60,6 +63,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                         id = "cards"
                         attributes["hx-get"] = "/cards"
                         attributes["hx-trigger"] = "load"
+                        attributes["hx-include"] = ".floating-bar-form"
                     }
                     filterBar(langs)
                 }
@@ -80,6 +84,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                         else -> OwnedFilter.ALL
                     },
                     lang = call.request.queryParameters["lang"]?.takeIf { it.isNotBlank() },
+                    condition = CardCondition.fromString(call.request.queryParameters["condition"]),
                     sort = when (call.request.queryParameters["sort"]) {
                         "name" -> CardSort.NAME
                         "date_asc" -> CardSort.DATE_ASC
@@ -88,9 +93,19 @@ fun Application.configureHtmx(repo: CardRepository) {
                 )
                 val cards = repo.getAllCards(filter)
                 call.respondHtmlPartial {
-                    div("card-grid") {
-                        for (card in cards) {
-                            cardTile(card)
+                    if (cards.isNotEmpty()) {
+                        div("card-grid") {
+                            for (card in cards) {
+                                cardTile(card)
+                            }
+                        }
+                    } else {
+                        div("empty-state") {
+                            div("empty-card-slot") {
+                                span("empty-pokeball") {}
+                            }
+                            p("empty-state-title") { +"No cards match your filters" }
+                            p("empty-state-sub") { +"Try adjusting or clearing your filters." }
                         }
                     }
                 }

@@ -42,10 +42,6 @@ data class RarityStat(
     val total: Int,
 )
 
-enum class CardSort { DATE_ASC, DATE_DESC, NAME }
-
-enum class OwnedFilter { ALL, OWNED, MISSING }
-
 @Serializable
 enum class CardCondition(val label: String) {
     NM("Near Mint"),
@@ -60,10 +56,15 @@ enum class CardCondition(val label: String) {
     }
 }
 
+enum class CardSort { DATE_ASC, DATE_DESC, NAME }
+
+enum class OwnedFilter { ALL, OWNED, MISSING }
+
 data class CardFilter(
     val query: String? = null,
     val owned: OwnedFilter = OwnedFilter.ALL,
     val lang: String? = null,
+    val condition: CardCondition? = null,
     val sort: CardSort = CardSort.DATE_DESC,
 )
 

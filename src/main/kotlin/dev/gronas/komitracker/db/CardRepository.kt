@@ -172,6 +172,20 @@ class CardRepository(private val db: Database) {
 
     suspend fun getAllCards(filter: CardFilter = CardFilter()): List<CardTile> = dbQuery {
         val search = filter.query?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        val conditionCardIds = filter.condition?.let { cond ->
+            OwnedCopies
+                .select(OwnedCopies.cardId)
+                .where {
+                    val condMatch = if (cond == CardCondition.NM) {
+                        (OwnedCopies.condition eq cond.name) or OwnedCopies.condition.isNull()
+                    } else {
+                        OwnedCopies.condition eq cond.name
+                    }
+                    (OwnedCopies.quantity greater 0) and condMatch
+                }
+                .map { it[OwnedCopies.cardId].value }
+                .toSet()
+        }
 
         val filtered = loadAllTiles().filter { card ->
             val matchesOwned = when (filter.owned) {
@@ -184,8 +198,9 @@ class CardRepository(private val db: Database) {
                     search in card.name.lowercase() ||
                     search in card.setName.lowercase() ||
                     search in card.localId.lowercase()
+            val matchesCondition = conditionCardIds == null || card.cardId in conditionCardIds
 
-            matchesOwned && matchesLang && matchesQuery
+            matchesOwned && matchesLang && matchesQuery && matchesCondition
         }
 
         when (filter.sort) {
