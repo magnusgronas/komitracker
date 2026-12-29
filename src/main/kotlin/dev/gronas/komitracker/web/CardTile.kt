@@ -2,6 +2,7 @@ package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardTile
 import kotlinx.html.*
+import java.io.File
 
 fun FlowContent.cardTile(card: CardTile, oob: Boolean = false) {
     consumer.cardTile(card, oob)
@@ -20,8 +21,9 @@ fun TagConsumer<*>.cardTile(card: CardTile, oob: Boolean = false) {
             attributes["hx-swap"] = "innerHTML"
 
             if (hasImage) {
-                img(alt = card.name, src = "/images/${card.imagePath}", classes = "card-image") {
+                img(alt = card.name, src = "/images/${thumbPath(card.imagePath)}", classes = "card-image") {
                     attributes["loading"] = "lazy"
+                    attributes["decoding"] = "async"
                 }
             } else {
                 div("card-no-image") { +"No image" }
@@ -76,4 +78,11 @@ fun fetchRarityIcon(rarity: String): String {
         else -> "common.png"
     }
     return "/static/rarities/$file"
+}
+
+private fun thumbPath(imagePath: String): String {
+    val dir = imagePath.substringBeforeLast("/")
+    val file = imagePath.substringAfterLast("/")
+    val thumb = "$dir/thumbs/$file"
+    return if (File("data/images/$thumb").exists()) thumb else imagePath
 }

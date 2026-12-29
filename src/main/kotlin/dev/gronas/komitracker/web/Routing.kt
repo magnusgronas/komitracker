@@ -40,8 +40,12 @@ private suspend fun respondModalUpdate(
 
 fun Application.configureHtmx(repo: CardRepository) {
     routing {
-        staticResources("/static", "static")
-        staticFiles("/images", File("data/images"))
+        staticResources("/static", "static") {
+            cacheControl { listOf(CacheControl.MaxAge(60 * 60 * 24 * 30)) }
+        }
+        staticFiles("/images", File("data/images")) {
+            cacheControl { listOf(CacheControl.MaxAge(60 * 60 * 24 * 30)) }
+        }
 
         get("/") {
             val langs = repo.getLanguages()

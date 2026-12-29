@@ -169,6 +169,7 @@ suspend fun syncImages(
     client: HttpClient,
     cards: List<CardBrief>,
     lang: String = "en",
+    quality: String = "high",
     out: Path = Path.of("data/images/$lang"),
     maxConcurrent: Int = 8,
 ) = coroutineScope {
@@ -183,7 +184,7 @@ suspend fun syncImages(
 
             semaphore.withPermit {
                 val resp = client.send(
-                    HttpRequest.newBuilder(URI.create("$baseUrl/high.webp")).GET().build(),
+                    HttpRequest.newBuilder(URI.create("$baseUrl/$quality.webp")).GET().build(),
                     HttpResponse.BodyHandlers.ofFile(target),
                 )
                 if (resp.statusCode() == 200) {
@@ -274,7 +275,8 @@ suspend fun syncFromTCGdex(repo: CardRepository, lang: String = "en") {
             val detailsById = fetchCardDetails(client, cards.map { it.id }, lang)
             println("Found ${cards.size} Komiya cards ($lang)")
 
-            syncImages(client, cards, lang)
+            syncImages(client, cards, lang, "high", Path.of("data/images/$lang"))
+            syncImages(client, cards, lang, "low", Path.of("data/images/$lang/thumbs"))
             seedCards(repo, cards, setsById, detailsById, lang)
         }
 }
