@@ -28,14 +28,15 @@ private fun Parameters.toOwnedCopyInput() = OwnedCopyInput(
 private suspend fun respondModalUpdate(
     call: ApplicationCall,
     repo: CardRepository,
-    cardId: Int
+    cardId: Int,
+    notice: ModalToast? = null,
 ) {
     val detail = repo.getCardDetail(cardId)
         ?: return call.respond(HttpStatusCode.NotFound, "Card not found")
 
     call.response.headers.append("HX-Trigger", "statsChanged")
     call.respondHtmlPartial {
-        cardModal(detail)
+        cardModal(detail, notice)
         cardTile(detail.tile, oob = true)
     }
 }
@@ -154,7 +155,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                 repo.addOwnedCopy(id, input)
                     ?: return@post call.respond(HttpStatusCode.NotFound, "Card not found")
 
-                respondModalUpdate(call, repo, id)
+                respondModalUpdate(call, repo, id, ModalToast.ADDED)
             }
 
             post("/{id}/copies/{copyId}") {
@@ -167,7 +168,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                 repo.updateOwnedCopy(copyId, input)
                     ?: return@post call.respond(HttpStatusCode.NotFound, "Copy not found")
 
-                respondModalUpdate(call, repo, id)
+                respondModalUpdate(call, repo, id, ModalToast.UPDATED)
             }
 
             post("/{id}/copies/{copyId}/delete") {
@@ -179,7 +180,7 @@ fun Application.configureHtmx(repo: CardRepository) {
                 repo.deleteOwnedCopy(copyId)
                     ?: return@post call.respond(HttpStatusCode.NotFound, "Copy not found")
 
-                respondModalUpdate(call, repo, id)
+                respondModalUpdate(call, repo, id, ModalToast.DELETED)
             }
 
         }

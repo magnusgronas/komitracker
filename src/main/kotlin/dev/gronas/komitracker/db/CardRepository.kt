@@ -298,8 +298,13 @@ class CardRepository(private val db: Database) {
         val copies = OwnedCopies
             .selectAll()
             .where { OwnedCopies.cardId eq cardId }
-            .orderBy(OwnedCopies.acquiredDate to SortOrder.DESC_NULLS_LAST, OwnedCopies.id to SortOrder.DESC)
             .map { it.toOwnedCopy() }
+            .sortedWith(
+                compareBy<OwnedCopy> { langPriority(it.lang) }
+                    .thenBy { it.lang.lowercase() }
+                    .thenBy { (it.condition ?: CardCondition.NM).ordinal }
+                    .thenByDescending { it.id }
+            )
 
         val displayed = versions.firstOrNull { it.lang.equals(tile.lang, ignoreCase = true) }
 

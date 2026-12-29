@@ -2,12 +2,23 @@ package dev.gronas.komitracker.web
 
 import dev.gronas.komitracker.db.CardDetail
 import kotlinx.html.*
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+
+private val NORWEGIAN_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+private fun formatDate(isoDate: String): String = try {
+    LocalDate.parse(isoDate).format(NORWEGIAN_DATE)
+} catch (_: DateTimeParseException) {
+    isoDate
+}
 
 fun FlowContent.cardModal(card: CardDetail) {
     consumer.cardModal(card)
 }
 
-fun TagConsumer<*>.cardModal(card: CardDetail) {
+fun TagConsumer<*>.cardModal(card: CardDetail, notice: ModalToast? = null) {
     div("pokedex-modal") {
         div("pm-topbar") {
             div("pm-tile-tab") {
@@ -54,27 +65,34 @@ fun TagConsumer<*>.cardModal(card: CardDetail) {
                 card.hp?.let { pmRow("HP") { +"$it" } }
                 card.stage?.let { stage ->
                     pmRow("STAGE") {
-                        +if (card.evolveFrom != null) "${stage.replace(Regex("Stage(\\d)"), "Stage $1")} (from ${card.evolveFrom})" else stage
+                        +if (card.evolveFrom != null) "${
+                            stage.replace(
+                                Regex("Stage(\\d)"),
+                                "Stage $1"
+                            )
+                        } (from ${card.evolveFrom})" else stage
                     }
                 }
                 card.trainerType?.let { pmRow("CLASS") { +"Trainer • $it" } }
                 card.energyType?.let { pmRow("CLASS") { +"Energy • $it" } }
                 card.tile.rarity?.takeIf { it != "None" }?.let { rarity ->
                     pmRow("RARITY") {
-                        img(src = fetchRarityIcon(rarity), alt = rarity, classes = "rarity-icon")
-                        +rarity
+                        img(src = fetchRarityIcon(rarity), alt = rarityLabel(rarity), classes = "rarity-icon")
+                        +rarityLabel(rarity)
                     }
                 }
-                card.tile.releaseDate?.let { pmRow("DATE") { +it } }
-
-            }
-        }
-        div("pm-memo-wrap") {
-            div("pm-memo-tab") { span { +"TRAINER MEMO" } }
-            div("pm-memo-box") {
+                card.tile.releaseDate?.let { pmRow("DATE") { +formatDate(it) } }
                 card.description?.let { desc ->
                     p("pm-flavor") { +desc }
                 }
+            }
+        }
+        div("pm-memo-wrap") {
+            div("pm-memo-header") {
+                div("pm-memo-tab") { span { +"TRAINER MEMO" } }
+                notice?.let { span("pm-toast ${it.classes}") { +it.name } }
+            }
+            div("pm-memo-box") {
                 if (card.copies.isEmpty()) {
                     p("pm-empty-note") { +"Not in collection yet" }
                     copyForm(card, null)
@@ -83,7 +101,7 @@ fun TagConsumer<*>.cardModal(card: CardDetail) {
                         details("copy-accordion") {
                             open = card.copies.size == 1
                             summary("copy-summary") {
-                                +"${copy.lang.uppercase()} • ${variantLabel(copy.variant)} • ${copy.condition?.name ?: "NM"} • ${copy.quantity}"
+                                +"${copy.lang.uppercase()} • ${variantLabel(copy.variant)} • ${copy.condition?.name ?: "NM"} • x${copy.quantity}"
                                 copy.pricePaidNok?.let { +" • $it NOK" }
                             }
                             copyForm(card, copy)
@@ -97,6 +115,12 @@ fun TagConsumer<*>.cardModal(card: CardDetail) {
             }
         }
     }
+}
+
+enum class ModalToast(val text: String, val classes: String = "") {
+    ADDED("Added!"),
+    UPDATED("Updated!"),
+    DELETED("DELETED", "pm-toast-delete")
 }
 
 private fun FlowContent.pmRow(label: String, value: FlowContent.() -> Unit) {

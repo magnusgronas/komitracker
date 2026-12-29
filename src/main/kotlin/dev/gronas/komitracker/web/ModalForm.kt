@@ -34,7 +34,7 @@ fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
     val owned = copy != null
     val postUrl = if (owned) "/cards/${card.tile.cardId}/copies/${copy.id}" else "/cards/${card.tile.cardId}/copies"
     val currentCond = copy?.condition ?: CardCondition.NM
-    val variants = card.availableVariants.ifEmpty { listOf("normal", "holo") }
+    val variants = (card.availableVariants.ifEmpty { listOf("normal", "holo") } + listOfNotNull(copy?.variant)).distinct()
     val currentVar = copy?.variant ?: variants.first()
     val currentDate = LocalDate.now().toString()
     val currentLang = copy?.lang ?: card.tile.lang

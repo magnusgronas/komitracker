@@ -86,7 +86,9 @@ main > .pokedex-modal {
   letter-spacing: 0.04em;
   text-shadow: 1px 1px 0 #404850;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
 }
 
 .pm-close-button:hover {
@@ -168,7 +170,7 @@ main > .pokedex-modal {
 
 .pm-body {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 270px 1fr;
 }
 
 .pm-card-panel {
@@ -189,7 +191,7 @@ main > .pokedex-modal {
     #f8f8f8 8px 10px
   );
   border: 3px solid #b088d0;
-  padding: 1rem 3rem;
+  padding: 0.75rem 1.75rem;
 }
 
 .pm-card-image {
@@ -198,6 +200,10 @@ main > .pokedex-modal {
 }
 
 .pm-info-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
   padding: 0.75rem 0.75rem 0.75rem calc(0.75rem + 5px);
   border-top: 5px solid #f8e8d0;
 }
@@ -207,7 +213,6 @@ main > .pokedex-modal {
   grid-template-columns: 98px 1fr;
   align-items: center;
   gap: 0;
-  margin-bottom: 0.35rem;
 }
 
 .pm-label {
@@ -279,23 +284,87 @@ main > .pokedex-modal {
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
 }
 
-.type-grass { background: #68b840; }
-.type-fire { background: #e86830; }
-.type-water { background: #4890e0; }
-.type-lightning { background: #e0b820; }
-.type-psychic { background: #a850a8; }
-.type-fighting { background: #c05028; }
-.type-darkness { background: #485868; }
-.type-metal { background: #9098a8; }
-.type-dragon { background: #a88830; }
-.type-fairy { background: #e06898; }
-.type-colorless { background: #989888; }
+.type-grass {
+  background: #68b840;
+}
+.type-fire {
+  background: #e86830;
+}
+.type-water {
+  background: #4890e0;
+}
+.type-lightning {
+  background: #e0b820;
+}
+.type-psychic {
+  background: #a850a8;
+}
+.type-fighting {
+  background: #c05028;
+}
+.type-darkness {
+  background: #485868;
+}
+.type-metal {
+  background: #9098a8;
+}
+.type-dragon {
+  background: #a88830;
+}
+.type-fairy {
+  background: #e06898;
+}
+.type-colorless {
+  background: #989888;
+}
 
 /* TRAINER MEMO */
 
 .pm-memo-wrap {
   padding: calc(0.5rem + 5px) 0.75rem 0.75rem;
   border-left: 5px solid #f8e8d0;
+}
+
+.pm-memo-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pm-toast {
+  padding: 0.1rem 0.55rem;
+  background: #48a868;
+  color: #fff;
+  border: 2px solid #2d7044;
+  border-radius: 4px;
+  font-family: "Tiny5", monospace;
+  font-size: 0.85rem;
+  margin-bottom: -0.35rem;
+  z-index: 1;
+  pointer-events: none;
+  animation: toast-fade 2.2s ease forwards;
+}
+
+.pm-toast-delete {
+  background: #c82030;
+  border-color: #8a1420;
+}
+
+@keyframes toast-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .pm-memo-tab {
@@ -339,12 +408,13 @@ main > .pokedex-modal {
 }
 
 .pm-flavor {
-  margin: 0 0 0.85rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 2px solid #dfe2c8;
+  margin: auto 0 0;
+  padding: 0.45rem 0.75rem;
+  background: #f8f4e8;
+  border-radius: 3px;
   font-family: "VT323", monospace;
-  font-size: 1.35rem;
-  line-height: 1.3;
+  font-size: 1.3rem;
+  line-height: 1.25;
   color: #404040;
   text-shadow: 1px 1px 0 #d8dcc0;
 }
@@ -355,7 +425,6 @@ main > .pokedex-modal {
   font-size: 0.95rem;
   color: #788898;
 }
-
 
 /* Owned Copy Accordions */
 .copy-accordion {
@@ -449,13 +518,22 @@ main > .pokedex-modal {
 .copy-form select {
   width: 100%;
   min-width: 0;
-  padding: 0.38rem 0.55rem;
+  padding: 0.25rem 0.55rem;
   background: var(--surface);
   color: #2f3542;
   border: 2px solid #506860;
   border-radius: 5px;
-  font-size: 0.9rem;
+  font-family: "VT323", monospace;
+  font-size: 1.25rem;
+  line-height: 1.2;
   outline: none;
+}
+
+.copy-form select option,
+.copy-form select optgroup {
+  font-family: "VT323", monospace;
+  background-color: #f8f8d8;
+  color: #404040;
 }
 
 .copy-form input:focus,
@@ -479,7 +557,7 @@ main > .pokedex-modal {
 .currency-input input {
   border: none;
   background: transparent;
-  padding: 0.38rem 0.55rem;
+  padding: 0.25rem 0.55rem;
   -moz-appearance: textfield;
 }
 
@@ -568,11 +646,11 @@ main > .pokedex-modal {
   }
 
   .pm-label span {
-      font-size: 1.4rem;
+    font-size: 1.4rem;
   }
 
   .pm-value {
-      font-size: 1.4rem;
+    font-size: 1.4rem;
   }
 
   .copy-form {

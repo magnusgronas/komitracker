@@ -37,13 +37,13 @@ fun TagConsumer<*>.cardTile(card: CardTile, oob: Boolean = false) {
         div("card-data") {
             span { +card.setName }
             div("card-number-row") {
-                span { +card.localId }
+                span("number") { +card.localId }
                 if (card.rarity != "None" && card.rarity != null) {
                     span { +" • " }
                     img(alt = card.rarity, src = fetchRarityIcon(card.rarity), classes = "rarity-icon") {
                         attributes["loading"] = "lazy"
                     }
-                    span { +if (card.rarity == "latios" || card.rarity == "mcdonalds") "Promo" else card.rarity }
+                    span { +rarityLabel(card.rarity) }
                 }
             }
         }
@@ -60,6 +60,11 @@ fun TagConsumer<*>.toggleOwnedButton(card: CardTile) {
         attributes["hx-swap"] = "outerHTML"
         +(if (card.owned) "Owned" else "Not owned")
     }
+}
+
+fun rarityLabel(rarity: String): String = when (rarity.lowercase()) {
+    "latios", "mcdonalds" -> "Promo"
+    else -> rarity
 }
 
 fun fetchRarityIcon(rarity: String): String {

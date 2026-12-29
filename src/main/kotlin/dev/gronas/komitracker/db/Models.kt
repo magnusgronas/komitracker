@@ -136,7 +136,7 @@ data class CardDetail(
     val copies: List<OwnedCopy>,
 )
 
-private fun langPriority(lang: String) = when (lang.lowercase()) {
+internal fun langPriority(lang: String) = when (lang.lowercase()) {
     "en" -> 0
     "ja" -> 1
     "zh" -> 2
