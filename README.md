@@ -59,12 +59,12 @@ tailscale serve --bg http://127.0.0.1:1998
 ## TODO
 
 - [ ] **Edit card data:** Edit metadata, condition (`NM` / `LP` / `MP` / `Graded`), variant (`Normal` / `Reverse Holo` / `1st Ed`), and personal notes.
-    - [ ] **Card detail modal:** Click a card to view a larger high-res scan alongside full metadata, condition, pricing, and notes.
-- [ ] **Manual card upload:** Add custom cards (e.g. Japanese/Chinese releases and promos not on TCGdex) with image upload.
+    - [x] **Card detail modal:** Click a card to view a larger high-res scan alongside full metadata, condition, and notes.
+- [ ] **Manual card upload:** Add custom cards (e.g. Japanese/Chinese releases and promos not on TCGdex) with image upload. Upload image to existing card with missing image.
 - [ ] **Wishlist / "Hunting" flag:** Mark priority missing cards for quick reference on mobile.
 - [ ] **Pricing & value statistics:** Track market value, price paid, total collection value, and remaining cost to complete the set.
 - [ ] **Language switcher per card (`EN` / `JP` / `ZH`):** Attach alternate-language printings to an existing artwork and switch between them.
-- [ ] **Clickable rarity pills & `JP Only` filter:** Filter the card grid directly from the rarity pills and add a Japanese-exclusive filter.
+- [ ] **Filters:** JP-only filter, Filter by sets, more?
 - [ ] **Binder View (3×3):** Paginated layout matching physical binder pages. For sorting cards in a physical binder
 - [ ] **In-app Sync button (`POST /sync`):** Trigger TCGdex sync directly from the Pokédex header.
 - [ ] **One-click Backup / Export:** Export collection data as JSON/CSV or download a `komitracker.db` backup snapshot.
