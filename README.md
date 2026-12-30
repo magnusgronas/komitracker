@@ -68,3 +68,4 @@ tailscale serve --bg http://127.0.0.1:1998
 - [ ] **Binder View (3×3):** Paginated layout matching physical binder pages. For sorting cards in a physical binder
 - [ ] **In-app Sync button (`POST /sync`):** Trigger TCGdex sync directly from the Pokédex header.
 - [ ] **One-click Backup / Export:** Export collection data as JSON/CSV or download a `komitracker.db` backup snapshot.
+- [ ] Cleanup CSS 😵‍💫
