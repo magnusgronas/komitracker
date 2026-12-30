@@ -130,6 +130,7 @@ class CardRepository(private val db: Database) {
                 name = row[Cards.canonicalName],
                 rarity = displayed.rarity,
                 localId = displayed.localId,
+                apiId = displayed.apiId,
                 setName = displayed.setName,
                 releaseDate = row[Cards.releaseDate],
                 imagePath = displayed.imagePath
@@ -164,6 +165,7 @@ class CardRepository(private val db: Database) {
             name = row[Cards.canonicalName],
             rarity = displayed.rarity,
             localId = displayed.localId,
+            apiId = displayed.apiId,
             setName = displayed.setName,
             releaseDate = row[Cards.releaseDate],
             imagePath = displayed.imagePath,
@@ -265,6 +267,20 @@ class CardRepository(private val db: Database) {
             }
             .sortedByDescending { it.total }
 
+        val byEra = tiles
+            .groupBy { CardEra.fromCard(it.apiId, it.jpOnly) }
+            .entries
+            .sortedBy { it.key.ordinal }
+            .map { (era, items) ->
+                EraStat(
+                    era = era.label,
+                    owned = items.count { it.owned },
+                    total = items.size,
+                )
+            }
+
+        val bySet = tiles.groupBy { it.setName }
+
         CardStats(
             totalCount = tiles.size,
             ownedCount = tiles.count { it.owned },
@@ -274,7 +290,10 @@ class CardRepository(private val db: Database) {
             totalJp = tiles.count { it.lang == "ja" },
             totalCopies = copies.sumOf { it.quantity },
             moneySpentNok = copies.sumOf { it.pricePaidNok ?: 0 },
+            completedSets = bySet.values.count { setCards -> setCards.all { it.owned } },
+            totalSets = bySet.size,
             byRarity = byRarity,
+            byEra = byEra,
         )
     }
 

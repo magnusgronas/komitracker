@@ -10,6 +10,7 @@ data class CardTile(
     val name: String,
     val rarity: String?,
     val localId: String,
+    val apiId: String? = null,
     val setName: String,
     val releaseDate: String?,
     val imagePath: String?,
@@ -25,14 +26,18 @@ data class CardStats(
     val totalJp: Int,
     val totalCopies: Int = 0,
     val moneySpentNok: Int = 0,
+    val completedSets: Int = 0,
+    val totalSets: Int = 0,
     val totalValue: Double = 0.0,
     val ownedValue: Double = 0.0,
     val missingValue: Double = 0.0,
     val byRarity: List<RarityStat>,
+    val byEra: List<EraStat>,
 ) {
     val missing = totalCount - ownedCount
     val ownedPercent: Double = if (totalCount == 0) 0.0 else ownedCount * 100.0 / totalCount
     val missingPercent: Double = 100.0 - ownedPercent
+    val setsPercent: Double = if (totalSets == 0) 0.0 else completedSets * 100.0 / totalSets
 }
 
 @Serializable
@@ -51,10 +56,60 @@ enum class CardCondition(val label: String) {
     DMG("Damaged");
 
     companion object {
-        fun fromString(value: String?): CardCondition? = 
+        fun fromString(value: String?): CardCondition? =
             entries.firstOrNull { it.name.equals(value?.trim(), ignoreCase = true) }
     }
 }
+
+enum class CardEra(val label: String) {
+    NEO("Neo"),
+    ECARD("e-Card"),
+    EX("EX"),
+    DP_PL("DP/PL"),
+    HGSS("HGSS"),
+    BW("BW"),
+    XY("XY"),
+    SM("SM"),
+    SWSH("SWSH"),
+    SV("SV"),
+    MEGA("MEGA"),
+    PROMOS("Promos"),
+    JP_ONLY("JP Only");
+
+    companion object {
+        fun fromCard(apiId: String?, jpOnly: Boolean): CardEra {
+            if (jpOnly) return JP_ONLY
+            val setId = apiId?.substringBeforeLast("-")?.lowercase() ?: return PROMOS
+            return when {
+                setId in setOf(
+                    "basep",
+                    "bwp",
+                    "xyp",
+                    "smp",
+                    "pop2",
+                    "30th"
+                ) || setId.startsWith("201") || setId.startsWith("202") || setId.startsWith("tk") -> PROMOS
+
+                setId.startsWith("neo") -> NEO
+                setId.startsWith("ecard") -> ECARD
+                setId.startsWith("ex") -> EX
+                setId.startsWith("dp") || setId.startsWith("pl") -> DP_PL
+                setId.startsWith("hgss") -> HGSS
+                setId.startsWith("bw") -> BW
+                setId.startsWith("xy") || setId == "g1" -> XY
+                setId.startsWith("sm") -> SM
+                setId.startsWith("swsh") -> SWSH
+                setId.startsWith("sv") -> SV
+                setId.startsWith("me") -> MEGA
+
+                else -> PROMOS
+            }
+        }
+    }
+}
+
+@Serializable
+data class EraStat(val era: String, val owned: Int, val total: Int)
 
 enum class CardSort { DATE_ASC, DATE_DESC, NAME }
 
