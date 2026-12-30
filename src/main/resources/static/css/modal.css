@@ -573,6 +573,40 @@ main > .pokedex-modal {
   user-select: none;
 }
 
+.date-input {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 2px solid #506860;
+  border-radius: 5px;
+  padding-right: 0.35rem;
+}
+
+.date-input:focus-within {
+  border-color: #0078c0;
+}
+
+.date-input input {
+  border: none;
+  background: transparent;
+  padding: 0.25rem 0.55rem;
+}
+
+.date-clear-btn {
+  background: transparent;
+  font-family: "Tiny5", monospace;
+  border: none;
+  color: #788898;
+  font-size: 1.8rem;
+  line-height: 1;
+  padding: 0.15rem 0.35rem;
+  cursor: pointer;
+}
+
+.date-clear-btn:hover {
+  color: #c82030;
+}
+
 .copy-field-full {
   grid-column: 1 / -1;
 }

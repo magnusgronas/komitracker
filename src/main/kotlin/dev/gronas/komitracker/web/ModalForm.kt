@@ -34,7 +34,8 @@ fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
     val owned = copy != null
     val postUrl = if (owned) "/cards/${card.tile.cardId}/copies/${copy.id}" else "/cards/${card.tile.cardId}/copies"
     val currentCond = copy?.condition ?: CardCondition.NM
-    val variants = (card.availableVariants.ifEmpty { listOf("normal", "holo") } + listOfNotNull(copy?.variant)).distinct()
+    val variants =
+        (card.availableVariants.ifEmpty { listOf("normal", "holo") } + listOfNotNull(copy?.variant)).distinct()
     val currentVar = copy?.variant ?: variants.first()
     val currentDate = LocalDate.now().toString()
     val currentLang = copy?.lang ?: card.tile.lang
@@ -118,9 +119,16 @@ fun FlowContent.copyForm(card: CardDetail, copy: OwnedCopy? = null) {
         }
         label {
             span { +"Date acquired" }
-            input(type = InputType.date) {
-                name = "date_acquired"
-                value = if (owned) copy.acquiredDate ?: "" else currentDate
+            div("date-input") {
+                input(type = InputType.date) {
+                    name = "date_acquired"
+                    value = if (owned) copy.acquiredDate ?: "" else currentDate
+                }
+                button(type = ButtonType.button, classes = "date-clear-btn") {
+                    title = "Clear date"
+                    attributes["onclick"] = "this.previousElementSibling.value = ''"
+                    +"×"
+                }
             }
         }
         label("copy-field-full") {
