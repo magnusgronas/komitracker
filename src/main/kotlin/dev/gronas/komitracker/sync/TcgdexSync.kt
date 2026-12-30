@@ -179,12 +179,12 @@ suspend fun syncImages(
     val results = cards.mapNotNull { card ->
         val baseUrl = card.image ?: return@mapNotNull null
         async(Dispatchers.IO) {
-            val target = out.resolve("${card.id}.webp")
+            val target = out.resolve("${card.id}.avif")
             if (Files.exists(target)) return@async "skipped"
 
             semaphore.withPermit {
                 val resp = client.send(
-                    HttpRequest.newBuilder(URI.create("$baseUrl/$quality.webp")).GET().build(),
+                    HttpRequest.newBuilder(URI.create("$baseUrl/$quality.avif")).GET().build(),
                     HttpResponse.BodyHandlers.ofFile(target),
                 )
                 if (resp.statusCode() == 200) {
@@ -217,7 +217,7 @@ suspend fun seedCards(
         val setId = id.substringBeforeLast("-")
         val set = setsById[setId]
         val detail = detailsById[id]
-        val hasImage = Files.exists(imagesDir.resolve("$id.webp"))
+        val hasImage = Files.exists(imagesDir.resolve("$id.avif"))
         val officialCount = set?.cardCount?.official ?: 0
         val formattedLocalId = if (officialCount > 0) "$localId/$officialCount" else localId
 
@@ -247,7 +247,7 @@ suspend fun seedCards(
             name = name,
             setName = set?.name ?: setId,
             rarity = rarity,
-            imagePath = if (hasImage) "$lang/$id.webp" else null,
+            imagePath = if (hasImage) "$lang/$id.avif" else null,
             releaseDate = set?.releaseDate,
             dexId = detail?.dexId?.firstOrNull(),
             category = detail?.category,
