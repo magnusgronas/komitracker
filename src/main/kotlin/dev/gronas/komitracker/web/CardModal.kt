@@ -81,7 +81,7 @@ fun TagConsumer<*>.cardModal(card: CardDetail, notice: ModalToast? = null) {
                         +rarityLabel(rarity)
                     }
                 }
-                card.tile.releaseDate?.let { pmRow("DATE") { +formatDate(it) } }
+                card.tile.releaseDate?.let { pmRow("R DATE") { +formatDate(it) } }
                 card.description?.let { desc ->
                     p("pm-flavor") { +desc }
                 }

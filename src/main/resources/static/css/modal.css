@@ -12,12 +12,48 @@ dialog#card-modal {
   overflow: visible;
   width: min(760px, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 2rem);
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    overlay 0.18s allow-discrete,
+    display 0.18s allow-discrete;
+}
+
+dialog#card-modal[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog#card-modal[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
 }
 
 dialog#card-modal::backdrop {
+  background: rgba(15, 20, 30, 0);
+  backdrop-filter: blur(0px);
+  touch-action: none;
+  transition:
+    background-color 0.18s ease,
+    backdrop-filter 0.18s ease,
+    overlay 0.18s allow-discrete,
+    display 0.18s allow-discrete;
+}
+
+dialog#card-modal[open]::backdrop {
   background: rgba(15, 20, 30, 0.65);
   backdrop-filter: blur(4px);
-  touch-action: none;
+}
+
+@starting-style {
+  dialog#card-modal[open]::backdrop {
+    background: rgba(15, 20, 30, 0);
+    backdrop-filter: blur(0px);
+  }
 }
 
 .pokedex-modal {
@@ -559,6 +595,7 @@ main > .pokedex-modal {
   background: transparent;
   padding: 0.25rem 0.55rem;
   -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 .currency-input input::-webkit-inner-spin-button,
