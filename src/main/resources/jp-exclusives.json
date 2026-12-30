@@ -195,6 +195,19 @@
     "variants": ["normal"]
   },
   {
+    "id": "jp-neo1-moomoo-milk-banned",
+    "canonicalName": "Moo-Moo Milk (Banned Art)",
+    "jpName": "モーモーミルク",
+    "setName": "Neo Genesis (JP)",
+    "rarity": "Common",
+    "localId": "Neo 1",
+    "releaseDate": "2000-02-04",
+    "imageFile": "neo1-moomoo-milk-banned.webp",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "variants": ["normal"]
+  },
+  {
     "id": "jp-vs-061",
     "canonicalName": "Janine's Beedrill",
     "jpName": "アンズのスピアー",
