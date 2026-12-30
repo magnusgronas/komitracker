@@ -35,8 +35,10 @@ private val json = Json { ignoreUnknownKeys = true }
 suspend fun seedJpExclusives(
     repo: CardRepository,
     imagesDir: Path = Path.of("data/images/ja"),
+    assetsDir: Path = Path.of("assets/jp-exclusives"),
 ) {
-    Files.createDirectories(imagesDir)
+    val thumbsDir = imagesDir.resolve("thumbs")
+    Files.createDirectories(thumbsDir)
 
     val rawJson = JpExclusiveCard::class.java
         .getResourceAsStream("/jp-exclusives.json")
@@ -46,7 +48,12 @@ suspend fun seedJpExclusives(
 
     val cards = json.decodeFromString<List<JpExclusiveCard>>(rawJson)
     for (card in cards) {
-        val hasImage = card.imageFile != null && Files.exists(imagesDir.resolve(card.imageFile))
+        val imageFile = card.imageFile
+        if (imageFile != null) {
+            copyIfMissing(assetsDir.resolve(imageFile), imagesDir.resolve(imageFile))
+            copyIfMissing(assetsDir.resolve("thumbs").resolve(imageFile), thumbsDir.resolve(imageFile))
+        }
+        val hasImage = imageFile != null && Files.exists(imagesDir.resolve(imageFile))
 
         repo.insertIfMissing(
             apiId = card.id,
@@ -56,7 +63,7 @@ suspend fun seedJpExclusives(
             rarity = card.rarity,
             canonicalName = card.canonicalName,
             setName = card.setName,
-            imagePath = if (hasImage) "ja/${card.imageFile}" else null,
+            imagePath = if (hasImage) "ja/$imageFile" else null,
             releaseDate = card.releaseDate,
             jpOnly = true,
             dexId = card.dexId,
@@ -72,6 +79,12 @@ suspend fun seedJpExclusives(
         )
     }
     println("Seeded ${cards.size} Japanese-exclusive cards.")
+}
+
+private fun copyIfMissing(src: Path, dst: Path) {
+    if (Files.exists(src) && !Files.exists(dst)) {
+        Files.copy(src, dst)
+    }
 }
 
 fun main() = runBlocking {
