@@ -69,3 +69,4 @@ tailscale serve --bg http://127.0.0.1:1998
 - [ ] **In-app Sync button (`POST /sync`):** Trigger TCGdex sync directly from the Pokédex header.
 - [ ] **One-click Backup / Export:** Export collection data as JSON/CSV or download a `komitracker.db` backup snapshot.
 - [ ] Cleanup CSS 😵‍💫
+- [ ] Zoom on card
