@@ -45,20 +45,41 @@
 .badge {
   position: absolute;
   z-index: 1;
-  background-color: var(--surface);
-  padding: 0.1em 0.4em;
-  border: 1px solid black;
-  box-shadow: 1px 1px black;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.24rem 0.48rem 0.22rem 0.42rem;
+  background-color: #dc0a2d;
+  color: #ffffff;
+  border-right: 2px solid #202428;
+  border-bottom: 2px solid #202428;
+  font-family: "Tiny5", monospace;
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.badge-flag {
+  height: 0.9em;
+  width: auto;
+  image-rendering: pixelated;
+  flex-shrink: 0;
 }
 
 .badge-jp {
-  top: 0.2em;
-  left: 0.2em;
+  top: 2px;
+  left: 2px;
+  border-radius: 9px 0 7px 0;
 }
 
 .badge-price {
-  top: 0.2em;
-  left: 0.2em;
+  top: 2px;
+  right: 2px;
+  border-right: none;
+  border-left: 2px solid #202428;
+  border-radius: 0 5px 0 7px;
 }
 
 .card-image {
@@ -226,5 +247,16 @@
   .toggle-owned-btn {
     padding: 0.25rem 0.35rem;
     font-size: 0.72rem;
+  }
+
+  .badge {
+    padding: 0.16rem 0.32rem 0.15rem 0.28rem;
+    font-size: 0.6rem;
+    gap: 0.18rem;
+  }
+
+  .badge-jp {
+    top: 2px;
+    left: 2px;
   }
 }

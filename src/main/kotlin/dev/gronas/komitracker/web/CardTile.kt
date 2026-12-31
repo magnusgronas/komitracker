@@ -29,7 +29,11 @@ fun TagConsumer<*>.cardTile(card: CardTile, oob: Boolean = false) {
                 div("card-no-image") { +"No image" }
             }
             if (card.jpOnly) {
-                span("badge badge-jp") { +"Jp Only" }
+                span("badge badge-jp") {
+                    title = "Japanese Exclusive"
+                    img(src = "/static/eras/jp_only.svg", alt = "", classes = "badge-flag")
+                    +"EXCL."
+                }
             }
             // span("badge badge-price") { +"$12" }
         }

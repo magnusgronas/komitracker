@@ -36,6 +36,13 @@ fun TagConsumer<*>.cardModal(card: CardDetail, notice: ModalToast? = null) {
                 div("pm-card-header") {
                     card.dexId?.let { span("pm-dex") { +"#${it.toString().padStart(3, '0')}" } }
                     span("pm-name") { +card.tile.name }
+                    if (card.tile.jpOnly) {
+                        span("pm-jp-badge") {
+                            title = "Japanese Exclusive"
+                            img(src = "/static/eras/jp_only.svg", alt = "", classes = "badge-flag")
+                            +"EXCL."
+                        }
+                    }
                     span("pm-pokeball ${if (card.tile.owned) "owned" else ""}") {
                         title = if (card.tile.owned) "Owned" else "Not owned"
 
